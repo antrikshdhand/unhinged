@@ -91,7 +91,7 @@ Many adults find it difficult to make new friends outside of work or study envir
 - Work closely with the designer and developers to ensure a smooth user experience.
 - Manage AWS deployment backend setup
 
-**2. Frontend Lead & Integration Engineer** – *Nupur*
+**2. Frontend Lead & Backend Engineer** – *Nupur*
 - Build React SPA components for profile feed, matches, and messaging
 - Implement AJAX requests to API
 - Style UI with CSS and responsive design
