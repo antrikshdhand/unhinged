@@ -1,41 +1,63 @@
-# UnHinged 
+# HeartSync
 Fri-13-16-11
 
-**UnHinged** is a web-based social matching platform inspired by dating apps like Hinge, but focused entirely on building platonic friendships.  
-Users create profiles with photos and prompts, browse other profiles, and make connections through mutual “likes.”  
-Once matched, users can chat in real time and receive live notifications.
-
+**HeartSync** is a modern web-based **dating platform** for building genuine connections.
+Users create rich profiles with photos and short prompts, discover compatible people, and connect through mutual interest.
+Once matched, they can chat in real time and receive instant notifications.
 
 ## 📋 Project Overview
 
 ### Problem Statement
-Many adults find it difficult to make new friends outside of work or study environments. Existing social platforms often focus on romantic dating, leaving a gap for people looking for platonic connections. **FriendHinge** aims to provide a safe, fun, and easy-to-use platform dedicated to helping people meet like-minded friends.
+
+Meeting compatible partners is hard outside of close circles. General social platforms aren’t optimized for intentional dating, and many apps over-emphasize superficial swiping. **HeartSync** focuses on thoughtful profiles, safe onboarding, and fast, reliable messaging so people can form real connections.
 
 ### Key Features
-- **User Accounts & Authentication**
-  - Register, log in, and manage profiles
-  - Guest accounts with limited profile views
-- **Profile Creation**
-  - Upload photos
-  - Answer 3 conversation prompts
-  - Add hobbies/interests for better matching
-- **Matching & Swipes**
-  - Swipe “Like” or “Pass” on other profiles
-  - Automatic match creation on mutual “Like”
-- **Messaging**
-  - Real-time chat with matched friends
-  - Live notifications for new likes, matches, and messages
-- **Search & Filtering**
-  - Filter potential matches by hobbies, interests, and preferences
-- **Admin Panel**
-  - View, update, delete, or flag user accounts
-  - Review reports and take moderation actions
-- **Guest User Mode**
-  - Limit the number of profiles viewable per day
-- **RESTful API**
-  - External access to selected public data and actions (e.g., fetch hobbies, prompts, profiles with public visibility)
 
+* **User Accounts & Authentication**
 
+  * Email-based registration and login with verification code
+  * Admin approval/verification before discovery (Registration FR-01; Admin FR-04)
+  * Age-gate **18+** inferred from DoB; strong input validation
+  * Session auth for web; **Bearer tokens** for the public API (Public API FR-01)
+* **Guest Demo Mode**
+
+  * View **5** predefined demo profiles in random order (Guest FR01)
+  * “Connect (demo)” opens a mock chat preview
+  * Registration prompt after viewing all 5 or pressing Connect (Guest FR03)
+  * Demo filters are UI-only and do **not** affect results (Guest FR01-d)
+* **Profile Creation & Editing**
+
+  * Upload **4–6 photos** (≥ **1080×1080**, ≤ **5MB**); **at least one** must clearly show the user’s face (FR-01/FR-04)
+  * Choose **3–5 prompts** from a catalog; responses ≤ **70 chars** (FR-03)
+  * Fields include: display name, location, occupation, sexuality, ethnicity; preferences (dropdowns incl. age range)
+  * Self-view matches what others see (FR-02)
+* **Discovery & Actions**
+
+  * Tap **Connect** to create a chat when there is a mutual like (User Workflow FR01)
+  * **Reject** removes the profile from recommendations and loads the next (User Workflow FR02)
+  * **Report** with reason; target is removed from your recommendations and queued for admin review (User Workflow FR03)
+* **Messaging**
+
+  * **Matched-only** conversations (unmatched chats do not appear)
+  * Real-time updates for sender & receiver (Chats FR02), timestamps, delivery states
+  * Validation: non-empty, **1–1000 chars**; guest/unmatched cannot send (Chats FR01)
+  * Offline queueing + resend on reconnect; user-friendly failure messages (Chats FR05)
+  * Notifications for new messages with user preference checks (Chats FR04)
+* **Admin Panel**
+
+  * Access control for Admin role with HTTPS + CSRF + audit logging (Admin FR-01, FR-12)
+  * Users list/search/filter (FR-02), user detail (FR-03)
+  * Approve/Reject/Verify (FR-04); Flag/Unflag (FR-05); Deactivate/Reactivate (FR-06)
+  * Photo moderation remove/restore (FR-07)
+  * Reports queue & resolve (dismiss/warn/remove/deactivate), bulk actions (FR-08/FR-09/FR-10)
+  * Role management (grant/revoke Admin) (FR-11)
+* **Public REST API** (self-service for logged-in users)
+
+  * Auth: Bearer token required; **60 req/min** rate limit (Public API FR-01)
+  * **/profile** GET/PUT with strict field validation (Public API FR-02)
+  * **/photos** GET/POST/DELETE with ownership checks (Public API FR-03)
+  * **/prompts** GET/PUT with catalog validation (Public API FR-04)
+ 
 ## 🛠 Technical Specifications
 
 ### Backend
@@ -121,4 +143,3 @@ Many adults find it difficult to make new friends outside of work or study envir
 - Node.js 18+
 - PostgreSQL 14+
 - AWS Learner Lab account (deployment)
-
