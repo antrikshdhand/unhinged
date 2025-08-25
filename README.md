@@ -113,7 +113,7 @@ Meeting compatible partners is hard outside of close circles. General social pla
 - Work closely with the designer and developers to ensure a smooth user experience.
 - Manage AWS deployment backend setup
 
-**2. Frontend Lead & Backend Engineer** – *Nupur*
+**2. Frontend Lead & System Integration Engineer** – *Nupur*
 - Build React SPA components for profile feed, matches, and messaging
 - Implement AJAX requests to API
 - Style UI with CSS and responsive design
