@@ -1,4 +1,4 @@
-# HeartSync
+# UnHinged
 Fri-13-16-11
 
 **HeartSync** is a modern web-based **dating platform** for building genuine connections.
@@ -113,7 +113,7 @@ Meeting compatible partners is hard outside of close circles. General social pla
 - Work closely with the designer and developers to ensure a smooth user experience.
 - Manage AWS deployment backend setup
 
-**2. Frontend Lead & Backend Engineer** – *Nupur*
+**2. Frontend Lead** – *Nupur*
 - Build React SPA components for profile feed, matches, and messaging
 - Implement AJAX requests to API
 - Style UI with CSS and responsive design
