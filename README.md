@@ -1,7 +1,7 @@
 # UnHinged
 Fri-13-16-11
 
-**HeartSync** is a modern web-based **dating platform** for building genuine connections.
+**UnHinged** is a modern web-based **dating platform** for building genuine connections.
 Users create rich profiles with photos and short prompts, discover compatible people, and connect through mutual interest.
 Once matched, they can chat in real time and receive instant notifications.
 
@@ -9,7 +9,7 @@ Once matched, they can chat in real time and receive instant notifications.
 
 ### Problem Statement
 
-Meeting compatible partners is hard outside of close circles. General social platforms aren’t optimized for intentional dating, and many apps over-emphasize superficial swiping. **HeartSync** focuses on thoughtful profiles, safe onboarding, and fast, reliable messaging so people can form real connections.
+Meeting compatible partners is hard outside of close circles. General social platforms aren’t optimized for intentional dating, and many apps over-emphasize superficial swiping. **UnHinged** focuses on thoughtful profiles, safe onboarding, and fast, reliable messaging so people can form real connections.
 
 ### Key Features
 
