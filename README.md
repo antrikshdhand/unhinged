@@ -1,85 +1,96 @@
-# UnHinged
-Fri-13-16-11
+<br />
+<div align="center">
+    <img src="docs/img/icon.png" alt="Logo" width="80">
+    <h3 align="center">UnHinged</h3>
+    <p align="center">
+        Fri-13-16-11 · ELEC3609
+    </p>
+</div>
 
-**UnHinged** is a modern web-based **dating platform** for building genuine connections.
-Users create rich profiles with photos and short prompts, discover compatible people, and connect through mutual interest.
-Once matched, they can chat in real time and receive instant notifications.
+**UnHinged** is a web-based dating platform built exclusively for university students, designed to cut through the noise of traditional apps and foster genuine connections. 
 
-## 📋 Project Overview
+Instead of endless swiping and performative one-liners, _UnHinged_ encourages authentic interactions through rich profiles, shared interests, and values-based matching. With real-time chat, instant notifications, and built-in safety features like reporting and moderation, it creates a secure, student-focused space where meaningful conversations can thrive. By addressing the shortcomings of existing platforms while keeping things simple, free, and relatable, _UnHinged_ empowers students to connect naturally with peers at the same stage of life.
 
-### Problem Statement
+## Getting Started
 
-Meeting compatible partners is hard outside of close circles. General social platforms aren’t optimized for intentional dating, and many apps over-emphasize superficial swiping. **UnHinged** focuses on thoughtful profiles, safe onboarding, and fast, reliable messaging so people can form real connections.
+1. Using a version manager of your choice, install the Python version listed in `.python-version`, e.g:
+```
+pyenv install 
+```
 
-### Key Features
+2. Create and activate a virtual environment:
+```
+python -m venv .virt
+source .virt/bin/activate
+```
 
-* **User Accounts & Authentication**
+3. Install dependencies:
+```
+pip install -r requirements.txt
+```
 
-  * Email-based registration and login with verification code
-  * Admin approval/verification before discovery (Registration FR-01; Admin FR-04)
-  * Age-gate **18+** inferred from DoB; strong input validation
-  * Session auth for web; **Bearer tokens** for the public API (Public API FR-01)
-* **Guest Demo Mode**
+4. Run migrations (on first launch):
+```
+python unhinged/backend/manage.py migrate
+```
 
-  * View **5** predefined demo profiles in random order (Guest FR01)
-  * “Connect (demo)” opens a mock chat preview
-  * Registration prompt after viewing all 5 or pressing Connect (Guest FR03)
-  * Demo filters are UI-only and do **not** affect results (Guest FR01-d)
-* **Profile Creation & Editing**
+5. Start server:
+```
+python unhinged/backend/manage.py runserver
+```
 
-  * Upload **4–6 photos** (≥ **1080×1080**, ≤ **5MB**); **at least one** must clearly show the user’s face (FR-01/FR-04)
-  * Choose **3–5 prompts** from a catalog; responses ≤ **70 chars** (FR-03)
-  * Fields include: display name, location, occupation, sexuality, ethnicity; preferences (dropdowns incl. age range)
-  * Self-view matches what others see (FR-02)
-* **Discovery & Actions**
+## Key Features
 
-  * Tap **Connect** to create a chat when there is a mutual like (User Workflow FR01)
-  * **Reject** removes the profile from recommendations and loads the next (User Workflow FR02)
-  * **Report** with reason; target is removed from your recommendations and queued for admin review (User Workflow FR03)
-* **Messaging**
+### Guest Users
+- View up to 5 demo profiles without registering, displayed in random order (FR-01).
+- Prompted to sign up after finishing demos or attempting to connect (FR-02).
 
-  * **Matched-only** conversations (unmatched chats do not appear)
-  * Real-time updates for sender & receiver (Chats FR02), timestamps, delivery states
-  * Validation: non-empty, **1–1000 chars**; guest/unmatched cannot send (Chats FR01)
-  * Offline queueing + resend on reconnect; user-friendly failure messages (Chats FR05)
-  * Notifications for new messages with user preference checks (Chats FR04)
-* **Admin Panel**
+### New Users
+- Secure registration with university email verification, age check (18+), and 2FA (FR-03).
+- Profile setup requires 6 photos, 3 text prompts, and personal details (FR-03).
+- Edit anytime – update personal info like location, degree, or lifestyle choices (FR-04).
+- Change photos & prompts while always maintaining 6 photos and 3 prompts (FR-05).
+- Profile preview lets users see exactly how their profile looks to others (FR-06).
 
-  * Access control for Admin role with HTTPS + CSRF + audit logging (Admin FR-01, FR-12)
-  * Users list/search/filter (FR-02), user detail (FR-03)
-  * Approve/Reject/Verify (FR-04); Flag/Unflag (FR-05); Deactivate/Reactivate (FR-06)
-  * Photo moderation remove/restore (FR-07)
-  * Reports queue & resolve (dismiss/warn/remove/deactivate), bulk actions (FR-08/FR-09/FR-10)
-  * Role management (grant/revoke Admin) (FR-11)
-* **Public REST API** (self-service for logged-in users)
+### Registered Users
+- Dating preferences – filter by age, gender, lifestyle, and more (FR-07).
+- Profile discovery – view recommended matches one at a time (FR-08).
+- Instant connections – “Connect” opens a chat (FR-09), “Reject” skips to the next profile (FR-10).
+- Report profiles with a reason, flagged for admin review (FR-11).
+- Messaging – real-time text chat with matches, including timestamps (FR-12).
 
-  * Auth: Bearer token required; **60 req/min** rate limit (Public API FR-01)
-  * **/profile** GET/PUT with strict field validation (Public API FR-02)
-  * **/photos** GET/POST/DELETE with ownership checks (Public API FR-03)
-  * **/prompts** GET/PUT with catalog validation (Public API FR-04)
+### Admin Portal
+- Restricted access – only Admin-role accounts can log in (FR-13).
+- User management – search, sort, and view all user accounts (FR-14).
+- Account controls – deactivate/reactivate users with logged reasons (FR-15).
+- Report handling – review and resolve reports, deactivate accounts if needed (FR-16).
+
+### Public API
+- Bearer token authentication for all API endpoints (FR-17).
+- Profile data access – fetch your own profile (FR-18), prompts (FR-19), and photos (FR-20).
+- Error handling with clear responses for invalid tokens, missing data, or server issues (FR-17 – 20).
  
-## 🛠 Technical Specifications
+## Technical Specifications
 
 ### Backend
 - **Framework:** Django (Python)
-- **Database:** PostgreSQL (relational SQL database)
+- **Database:** PostgreSQL
 - **Authentication:** Django authentication system with session management (cookies)  
-  Optional: token-based API auth via Django REST Framework
 - **Security:**
   - CSRF protection
   - XSS prevention with safe template rendering
   - ORM-based queries to prevent SQL injection
 
 ### Frontend
-- **Framework:** React (SPA) with JavaScript & CSS
+- **Framework:** React with JavaScript & CSS
 - **AJAX:** Dynamic updates (likes, matches, messages) without page reload
 - **Real-Time:** WebSockets for live chat and notifications
 - **Responsive UI:** Clear and consistent styling for desktop use
 
 ### API
-- **Type:** RESTful API (GET, POST, PUT, DELETE)
-- **Authentication:** Token or session-based
-- **Endpoints:** Users, Profiles, Swipes, Matches, Messages, Notifications, Hobbies, Prompts
+- **Type:** RESTful API (GET, PUT)
+- **Authentication:** Bearer
+- **Endpoints:** Profiles, Prompts, Photos
 
 ### Deployment
 - **Platform:** AWS Learner Lab (Ubuntu VM)
@@ -87,24 +98,34 @@ Meeting compatible partners is hard outside of close circles. General social pla
 - **Fault Tolerance:** Auto-recovery after reboot
 - **Security:** Firewall rules and secure configuration
 
+## Data Model
 
-## 📂 System Design Overview
+<img src="docs/img/erd.png" alt="Logo" width="1000">
 
-### Core Tables (Simplified)
-- **User** (auth)
-- **Profile** (1:1 with User)
-- **Photo** (linked to Profile)
-- **PromptTemplate** & **PromptAnswer**
-- **HobbyTag** & **UserHobby**
-- **Swipe** & **Match**
-- **Message**
-- **Notification**
-- **Report** & **AdminAction**
-- **GuestSession** & **ProfileView**
-- **ApiClient** & **ApiToken** (optional)
+### Core Tables
 
+- Core User Data
+  - `user` table stores authentication, contact info, profile photo, and status.
+  - `user_details` captures demographics (age, height, sexuality, ethnicity, etc.).
+  - `user_preferences` defines dating filters (age range, lifestyle, university, religion, etc.).
+- Social Interactions
+  - `user_impression` logs likes, rejects, and other profile interactions.
+  - `chat` and `message` handle one-to-one conversations with timestamps.
+  - `blocked_user` ensures users can prevent unwanted interactions.
+- Safety & Moderation
+  - `report` records reports against users, linked with reasons and statuses.
+  - `moderation_log` tracks admin actions and outcomes.
+  - Admin-only controls support deactivating/reactivating accounts.
+- Profile Content
+  - `photos` stores user-uploaded images with metadata.
+  - `prompt_response` links users to prompts and their answers.
+  - Reference tables like `gender`, `ethnicity`, `religion`, `degree_type`, and `university` provide standardised options.
+- Extensibility & Integrity
+  - UUIDs used as primary keys across all tables.
+  - Timestamps (`created_at`, `updated_at`) ensure auditability.
+  - Normalised schema makes the system scalable, consistent, and secure.
 
-## 👥 Team Roles & Responsibilities
+## Team Roles 
 
 **1. Project Manager & UX-Lead** – *Asmi*
 - Oversee project timeline and deliverables
@@ -121,11 +142,11 @@ Meeting compatible partners is hard outside of close circles. General social pla
 **3. Real-Time & Notifications Developer** – *Tanya*
 - Set up WebSocket server for chat and notifications
 - Integrate live updates for messages, likes, and matches
-- Optimize front-end state updates with React hooks or Redux
+- Optimise front-end state updates with React hooks or Redux
 
 **4. Database & Backend Developer** – *Antriksh*
 - Design and maintain PostgreSQL schema
-- Write and optimize queries
+- Write and optimise queries
 - Implement API endpoints for swipes, matches, hobbies, prompts
 - Ensure API security and validation
 
@@ -135,11 +156,16 @@ Meeting compatible partners is hard outside of close circles. General social pla
 - Configure nginx, Gunicorn, and SSL on AWS
 - Monitor logs and ensure deployment reliability
 
+## Contact
 
-## 🚀 Setup & Run
+```
+| name           | SID       | Unikey   |
+|----------------|-----------|----------|
+| Antriksh Dhand | 510415022 | adha5655 |
+| Tanya Russo    | 530372796 | trus5447 |
+| Asmi Mitra     | 520466319 | amit0629 |
+| Nupur Parmar   | 550935849 | npar0553 |
+| Aaron Han      | 490415007 | ahan0692 |
+```
 
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- PostgreSQL 14+
-- AWS Learner Lab account (deployment)
+_Created for ELEC3609: Internet Software Platforms at The University of Sydney in Semester Two, 2025._
