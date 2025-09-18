@@ -41,3 +41,5 @@ $RECYCLE.BIN/
 # Temporary files
 *.tmp
 *.temp
+
+__pycache__/

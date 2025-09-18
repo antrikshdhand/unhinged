@@ -31,12 +31,12 @@ pip install -r requirements.txt
 
 4. Run migrations (on first launch):
 ```
-python unhinged/backend/manage.py migrate
+python main/backend/manage.py migrate
 ```
 
 5. Start server:
 ```
-python unhinged/backend/manage.py runserver
+python main/backend/manage.py runserver
 ```
 
 ## Key Features
