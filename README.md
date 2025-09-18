@@ -29,15 +29,69 @@ source .virt/bin/activate
 pip install -r requirements.txt
 ```
 
-4. Run migrations (on first launch):
-```
-python main/backend/manage.py migrate
+4. In `main/backend/`, create a `.env` file based off the entries found in `.env.example`.
+
+### Set up local PostgreSQL instance
+
+The UnHinged application uses PostgreSQL 17.
+
+1. Install PostgreSQL 17
+
+For MacOS:
+
+```bash
+brew install postgresql@17
+echo 'export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+brew services start postgresql@17
+
+# Check installation
+psql --version
 ```
 
-5. Start server:
+2. Set up user and database
+
+Ensure that the user `postgres` exists on your system by running `psql -U postgres` in your terminal. If an error occurs, set up the user by running the following commands:
 ```
-python main/backend/manage.py runserver
+psql -d postgres
+postgres=# CREATE USER postgres WITH SUPERUSER PASSWORD 'replace-me';
+postgres=# \q
 ```
+
+The `postgres` user should now be set up. To set up the database:
+
+```
+psql -U postgres
+postgres=# CREATE DATABASE unhinged;
+CREATE DATABASE
+```
+
+Ensure to update your `backend/.env` file with the database password.
+
+### Running the app
+
+Navigate to the `backend` folder of the project.
+
+1. Run migrations (on first launch):
+```
+python manage.py migrate
+```
+
+2. Start server:
+```
+python manage.py runserver
+```
+
+The project should be up and running. 
+
+To confirm that Django has successfully connected to the PostgreSQL database, you may run (in a separate terminal):
+
+```
+psql -U postgres -d unhinged
+postgres=# \dt
+```
+
+You should see Django tables like `auth_user`, `django_migrations`, etc.
 
 ## Key Features
 
@@ -76,10 +130,6 @@ python main/backend/manage.py runserver
 - **Framework:** Django (Python)
 - **Database:** PostgreSQL
 - **Authentication:** Django authentication system with session management (cookies)  
-- **Security:**
-  - CSRF protection
-  - XSS prevention with safe template rendering
-  - ORM-based queries to prevent SQL injection
 
 ### Frontend
 - **Framework:** React with JavaScript & CSS
@@ -97,6 +147,13 @@ python main/backend/manage.py runserver
 - **Web Server:** nginx (reverse proxy) + Gunicorn (WSGI)
 - **Fault Tolerance:** Auto-recovery after reboot
 - **Security:** Firewall rules and secure configuration
+
+<br>
+
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
+![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=green)
+![Python](https://img.shields.io/badge/Python-FFD43B?style=for-the-badge&logo=python&logoColor=blue)
 
 ## Data Model
 

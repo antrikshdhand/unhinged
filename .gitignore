@@ -18,7 +18,6 @@ build/
 
 # Environment variables
 .env
-.env.*
 
 # VS Code settings
 .vscode/
@@ -44,3 +43,8 @@ $RECYCLE.BIN/
 
 __pycache__/
 db.sqlite3
+
+.venv
+.venv/*
+.virt
+.virt/*

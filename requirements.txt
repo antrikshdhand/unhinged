@@ -1,8 +1,6 @@
 asgiref==3.9.1
-Django==5.2.4
-djangorestframework==3.16.0
-django-cors-headers
-psycopg[binary]
-python-dotenv
-djangorestframework-simplejwt
-Pillow
+Django==5.2.6
+django-cors-headers==4.9.0
+psycopg2-binary==2.9.10
+python-dotenv==1.1.1
+sqlparse==0.5.3
