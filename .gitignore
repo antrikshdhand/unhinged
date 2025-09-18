@@ -43,3 +43,4 @@ $RECYCLE.BIN/
 *.temp
 
 __pycache__/
+db.sqlite3
