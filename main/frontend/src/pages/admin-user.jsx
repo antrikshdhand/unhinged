@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "../styles/styles.css";
 
-const AdminDashboard = () => {
+const AdminUserDashboard = () => {
   const [selectedUser, setSelectedUser] = useState(null);
 
   // Placeholder user data (replace with dynamic data later)
@@ -105,7 +105,7 @@ const AdminDashboard = () => {
               </p>
               <textarea className="textarea mt-1"></textarea>
               <div className="mt-4">
-                <button className="btn btn--danger">Reactivate Account</button>
+                <button className="btn btn--danger">Deactivate Account</button>
               </div>
             </div>
           )}
@@ -115,4 +115,4 @@ const AdminDashboard = () => {
   );
 };
 
-export default AdminDashboard;
+export default AdminUserDashboard;
