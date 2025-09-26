@@ -24,7 +24,9 @@ class UserManager(BaseUserManager):
         extra.setdefault("is_active", False)
         extra.setdefault("is_staff", False)
         extra.setdefault("is_superuser", False)
-
+        if "status" not in extra:
+                extra["status"], _ = UserStatus.objects.get_or_create(status="signing_up")
+        
         return self._create_user(email, password, **extra)
     
     def create_superuser(self, email, password=None, **extra):

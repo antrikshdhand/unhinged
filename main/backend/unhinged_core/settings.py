@@ -44,7 +44,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'djoser', # user registration endpoints
-    'rest_framework.simplejwt.token_blacklist', # JWT tokens secure
+    'rest_framework_simplejwt.token_blacklist', # JWT tokens secure
     'axes', # brute froce protection 
 
     'app'
@@ -184,14 +184,21 @@ DJOSER = {
     "SEND_ACTIVATION_EMAIL": True,
     "ACTIVATION_URL": "activate/{uid}/{token}",
     "PASSWORD_RESET_CONFIRM_URL": "reset-password/{uid}/{token}",
+    "SERIALIZERS": {
+        "user_create": "app.serializers.CustomUserCreateSerializer",
+    },
+    "PERMISSIONS": {
+        "user_create": ["rest_framework.permissions.AllowAny"],
+        "user_activation": ["rest_framework.permissions.AllowAny"],
+    },
 }
 
 # set up email to send activation link
-if os.getenv("EMAIL_BACKEND", "console") == "stmp":
+if os.getenv("EMAIL_BACKEND", "console") == "smtp":
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_HOST = os.getenv("EMAIL_HOST"),
+    EMAIL_HOST = os.getenv("EMAIL_HOST")
     EMAIL_PORT= int(os.getenv("EMAIL_PORT", "587"))
-    EMAIL_USE_TLS = os.getenv("EMAIL_SUE_TLS", "True") == "True"
+    EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
     EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
     EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
     DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
@@ -202,7 +209,11 @@ else:
 AXES_ENABLED = True
 AXES_FAILURE_LIMIT = int(os.getenv("AXES_FAILURE_LIMIT", "3")) # number times can get password incorrect before lockout
 AXES_COOLOFF_MINUTES = timedelta(minutes=int(os.getenv("AXES_COOLOFF_MINUTES", "15"))) # lockout 15 mins before trying again
-AXES_ONLY_USER_FAILURES = True # lockout tracks per user account
+AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
 AXES_RESET_ON_SUCCESS = True # reset lockout if successful login
 
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
 AUTH_USER_MODEL = "app.User"
