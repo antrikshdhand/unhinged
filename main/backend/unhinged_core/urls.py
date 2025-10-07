@@ -15,11 +15,30 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from app import views
+from app.views_api import Me
+from app.views_auth import CookieLogoutView, CookieTokenObtainPairView, CookieTokenRefreshView
+from django.shortcuts import redirect
+
+def activate_redirect(request, uid, token):
+    return redirect(f"http://localhost:5173/activate/{uid}/{token}")
 
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    path('', views.home)
+    path('', views.home),
+
+    # Djoser registration 
+    path("api/auth/", include("djoser.urls")),
+    path("api/auth/", include("djoser.urls.jwt")),
+    
+    # Cookie JWT endpoints
+    path("api/auth/jwt/create/", CookieTokenObtainPairView.as_view(), name="jwt-create"),
+    path("api/auth/jwt/refresh/", CookieTokenRefreshView.as_view(), name="jwt-refresh"),
+    path("api/auth/jwt/logout/", CookieLogoutView.as_view(), name="jwt-logout"),
+
+    path("api/me/", Me.as_view(), name="me"),
+    path("activate/<str:uid>/<str:token>/", activate_redirect, name="activate-redirect")
+
 ]

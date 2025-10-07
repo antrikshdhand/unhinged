@@ -13,6 +13,10 @@ import AdminUserDashboard from "./pages/admin-user.jsx";
 // import Guest from "./pages/guest.jsx";
 // import PublicAPI from "./pages/public-api.jsx";
 
+import Register from "./pages/register.jsx";
+import Activate from "./pages/activate.jsx";
+import Login from "./pages/login.jsx";
+
 export default function App() {
   return (
     <>
@@ -20,6 +24,9 @@ export default function App() {
       <div className="container">
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/register" element={<Register />} /> 
+          <Route path="/activate/:uid/:token" element={<Activate />} />
+          <Route path="/login" element={<Login />} />
           {/* <Route path="/home" element={<Home />} /> */}
           {/* <Route path="/profile" element={<UserProfile />} /> */}
           {/* <Route path="/chat" element={<Chat />} /> */}
