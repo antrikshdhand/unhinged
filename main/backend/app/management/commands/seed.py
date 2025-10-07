@@ -9,39 +9,8 @@ from app.models import (
     WAM, DegreeLevel, Faculty, University, Religion
 )
 
-def ensure_lookups():
-    UserStatus.objects.get_or_create(status="active")
-    UserStatus.objects.get_or_create(status="inactive")
-
-    for v in ["Male", "Female", "Non-binary", "Prefer not to say"]:
-        Gender.objects.get_or_create(gender=v)
-
-    for v in ["Straight", "Gay", "Bisexual", "Asexual", "Queer"]:
-        Sexuality.objects.get_or_create(sexuality=v)
-
-    for v in ["Asian", "Black", "White", "Hispanic/Latino", "Middle Eastern", "Mixed", "Other"]:
-        Ethnicity.objects.get_or_create(ethnicity=v)
-
-    for v in ["Relationship", "Casual dating", "Friendship", "Not sure"]:
-        DatingIntentions.objects.get_or_create(intentions=v)
-
-    for v in ["<50", "50–59", "60–69", "70–79", "80–89", "90–99", "100+" ]:
-        WAM.objects.get_or_create(wam=v)
-
-    for v in ["Diploma", "Bachelor", "Honours", "Masters", "PhD"]:
-        DegreeLevel.objects.get_or_create(degree_level=v)
-
-    for v in ["Engineering", "Science", "Business", "Arts & Social Sciences", "Medicine", "Law"]:
-        Faculty.objects.get_or_create(faculty=v)
-
-    for v in ["University of Sydney", "UNSW", "UTS", "Macquarie University"]:
-        University.objects.get_or_create(university=v)
-
-    for v in ["Atheist", "Christian", "Muslim", "Hindu", "Buddhist", "Jewish", "Other"]:
-        Religion.objects.get_or_create(religion=v)
-
 def rand_phone_au():
-    # 10 digits, starting with 04 (AU mobile format noted in your model)
+    # 10 digits, starting with 04
     tail = "".join(random.choices(string.digits, k=8))
     return "04" + tail
 
@@ -53,7 +22,6 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opts):
         fake = Faker()
-        ensure_lookups()
 
         statuses = list(UserStatus.objects.all())
         genders = list(Gender.objects.all())
@@ -106,6 +74,7 @@ class Command(BaseCommand):
                 university=random.choice(universities),
                 international_student=random.choice([True, False, None]),
                 religion=random.choice(religions),
+                updated_at=timezone.now()
             )
             created += 1
 
