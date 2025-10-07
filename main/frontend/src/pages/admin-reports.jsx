@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { NavLink } from "react-router-dom";
 import "../styles/styles.css";
 
 const AdminReportDashboard = () => {
@@ -31,11 +32,23 @@ const AdminReportDashboard = () => {
       {/* Sidebar */}
       <aside className="card w-56 bg-white rounded-2xl shadow-md p-6 flex flex-col gap-4">
         <h2 className="text-ink-800 font-semibold">UnHinged Admin</h2>
-        <nav className="flex flex-col gap-3">
-          <button className="btn btn--outline">Users</button>
-          <button className="btn bg-accent">Reports</button>
-          <button className="btn btn--outline mt-auto">Logout</button>
-        </nav>
+      <nav className="flex flex-col gap-3">
+        <NavLink
+          to="/admin/users"
+          className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"}`}
+        >
+          Users
+        </NavLink>
+
+        <NavLink
+          to="/admin/reports"
+          className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"}`}
+        >
+          Reports
+        </NavLink>
+
+        <button className="btn btn--outline mt-auto">Logout</button>
+      </nav>
       </aside>
 
       {/* Main Content */}
