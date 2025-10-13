@@ -1,0 +1,31 @@
+[
+  {"question": "The best study snack is…", "category": "Student Life"},
+  {"question": "All-nighter fuel: coffee, tea, or energy drink?", "category": "Student Life"},
+  {"question": "My secret campus hack is…", "category": "Student Life"},
+  {"question": "The course I complain about the most is…", "category": "Student Life"},
+  {"question": "I’ll share my notes if you share your…", "category": "Student Life"},
+
+  {"question": "The last campus event I went to was…", "category": "Social & Fun"},
+  {"question": "My ideal Friday night is…", "category": "Social & Fun"},
+  {"question": "The club/society I’d recruit you into is…", "category": "Social & Fun"},
+  {"question": "I’m undefeated at…", "category": "Social & Fun"},
+  {"question": "Spontaneous karaoke pick: ____", "category": "Social & Fun"},
+
+  {"question": "The hill I will die on is…", "category": "Personality & Quirks"},
+  {"question": "Most people don’t know that I…", "category": "Personality & Quirks"},
+  {"question": "My love language is…", "category": "Personality & Quirks"},
+  {"question": "A weird flex but…", "category": "Personality & Quirks"},
+  {"question": "If you laugh at this, we’ll get along: ____", "category": "Personality & Quirks"},
+
+  {"question": "The way to win me over is…", "category": "Dating & Connection"},
+  {"question": "I’ll fall for you if…", "category": "Dating & Connection"},
+  {"question": "Our first date could be…", "category": "Dating & Connection"},
+  {"question": "My type in three emojis: ___", "category": "Dating & Connection"},
+  {"question": "Green flags I look for are…", "category": "Dating & Connection"},
+
+  {"question": "Change my mind: ____", "category": "Playful & Bold"},
+  {"question": "Hot take: ____", "category": "Playful & Bold"},
+  {"question": "The most chaotic thing I’ve done on campus is…", "category": "Playful & Bold"},
+  {"question": "I bet you can’t…", "category": "Playful & Bold"},
+  {"question": "Let’s settle this once and for all: ____", "category": "Playful & Bold"}
+]
