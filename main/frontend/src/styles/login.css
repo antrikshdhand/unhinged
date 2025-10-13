@@ -1,0 +1,33 @@
+ /* Main box */
+.register-box {
+  max-width: 800px;       /* keep width */
+  width: 100%;
+  border-radius: 14px; 
+  min-height: 500px;      /* reduced from 650px */
+  background: white;
+  text-align: center;
+  padding: 1.5rem;        /* slightly less padding */
+}
+
+/* Heading */
+.register-box h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;  /* reduce spacing below heading */
+}
+
+/* Form layout */
+.register-box form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;             /* slightly smaller gap between inputs */
+}
+
+/* Button */
+.register-box button {
+  margin-top: 1rem;        /* less space above button */
+  width: 100%;
+  max-width: 600px;
+  padding: 0.9rem;         /* smaller button height */
+}
