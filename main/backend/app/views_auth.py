@@ -17,14 +17,15 @@ def set_refresh_cookie(response, token):
         domain=settings.REFRESH_COOKIE_DOMAIN,
         secure=settings.REFRESH_COOKIE_SECURE,
         httponly=True,
-        samesite=settings.REFRESH_COOKIE_SAMESITE
+        samesite=settings.REFRESH_COOKIE_SAMESITE,
     )
 
 def delete_refresh_cookie(response):
     response.delete_cookie(
         key=settings.REFRESH_COOKIE_NAME,
         path=settings.REFRESH_COOKIE_PATH,
-        domain=settings.REFRESH_COOKIE_DOMAIN
+        domain=settings.REFRESH_COOKIE_DOMAIN,
+        samesite=settings.REFRESH_COOKIE_SAMESITE,
     )
 
 class CookieTokenObtainPairView(TokenObtainPairView):
@@ -34,15 +35,20 @@ class CookieTokenObtainPairView(TokenObtainPairView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request, *args, **kwargs):
-        result = super().post(request, *args, **kwargs)
-        refresh = result.data.get("refresh")
-        access = result.data.get("access")
-        if not refresh or not access:
-            return result
-        response = Response({"access":access}, status=status.HTTP_200_OK)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        access = data.get("access")
+        refresh = data.get("refresh")
+
+        if not access or not refresh:
+            return Response({"detail": "Invalid Credentials"}, status=status.HTTP_401_UNAUTHORIZED)
+        
+        response = Response({"access": access}, status=status.HTTP_200_OK)
         set_refresh_cookie(response, refresh)
         return response
-
+    
 class CookieTokenRefreshView(TokenRefreshView):
     '''
     Read refresh from HttpOnly cookie, rotate token, set new cookie, return new access

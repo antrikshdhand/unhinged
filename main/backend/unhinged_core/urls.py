@@ -31,7 +31,7 @@ urlpatterns = [
 
     # Djoser registration 
     path("api/auth/", include("djoser.urls")),
-    path("api/auth/", include("djoser.urls.jwt")),
+    # path("api/auth/", include("djoser.urls.jwt")),
     
     # Cookie JWT endpoints
     path("api/auth/jwt/create/", CookieTokenObtainPairView.as_view(), name="jwt-create"),
