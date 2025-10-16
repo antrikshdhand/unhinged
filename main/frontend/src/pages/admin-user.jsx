@@ -8,6 +8,12 @@ const AdminUserDashboard = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [deactivating, setDeactivating] = useState(false);
+  const [reason, setReason] = useState('');
+
+  // For demo purposes, we'll use a hardcoded admin ID
+  // In a real app, you'd get this from authentication context
+  const CURRENT_ADMIN_ID = 1; // Replace with actual admin user ID
 
   useEffect(() => {
     fetchUsers();
@@ -23,6 +29,38 @@ const AdminUserDashboard = () => {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDeactivateUser = async () => {
+    if (!selectedUser) return;
+    
+    if (!reason.trim()) {
+      alert('Please provide a reason for deactivation');
+      return;
+    }
+    
+    try {
+      setDeactivating(true);
+      await adminApi.deactivateUser(selectedUser.id, CURRENT_ADMIN_ID, reason.trim());
+      
+      // Update the user in the local state
+      setUsers(users.map(user => 
+        user.id === selectedUser.id 
+          ? { ...user, status: 'Inactive' }
+          : user
+      ));
+      
+      // Update selected user
+      setSelectedUser({ ...selectedUser, status: 'Inactive' });
+      setReason('');
+      
+      alert('User account has been deactivated successfully and logged to moderation records');
+    } catch (err) {
+      console.error('Deactivation error:', err);
+      alert('Failed to deactivate user: ' + err.message);
+    } finally {
+      setDeactivating(false);
     }
   };
 
@@ -140,11 +178,24 @@ const AdminUserDashboard = () => {
               <p className="text-gray-700">Staff: {selectedUser.isStaff ? "Yes" : "No"}</p>
               <p className="text-gray-700">Superuser: {selectedUser.isSuperuser ? "Yes" : "No"}</p>
               <p className="mt-2 text-muted text-sm">
-                Reason for action
+                Reason for action *
               </p>
-              <textarea className="textarea mt-1"></textarea>
+              <textarea 
+                className="textarea mt-1"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Enter reason for deactivation (required)..."
+                disabled={selectedUser.status === 'Inactive'}
+              ></textarea>
               <div className="mt-4">
-                <button className="btn btn--danger">Deactivate Account</button>
+                <button 
+                  className="btn btn--danger"
+                  onClick={handleDeactivateUser}
+                  disabled={deactivating || selectedUser.status === 'Inactive' || !reason.trim()}
+                >
+                  {deactivating ? 'Deactivating...' : 
+                   selectedUser.status === 'Inactive' ? 'Account Inactive' : 'Deactivate Account'}
+                </button>
               </div>
             </div>
           )}
