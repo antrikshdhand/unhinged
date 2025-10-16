@@ -1,4 +1,4 @@
-from .lookups import (
+from .user_lookups import (
     Gender, Sexuality, Ethnicity, DatingIntentions, WAM,
     DegreeLevel, Faculty, University, Religion,
 )
