@@ -92,6 +92,13 @@ psql -U postgres -d unhinged
 postgres=# \dt
 ```
 
+### Running the test suite
+
+This project uses `pytest-django` for its testing. To run all tests, navigate to `main/backend` and run:
+```
+python -m pytest
+```
+
 You should see Django tables like `auth_user`, `django_migrations`, etc.
 
 ## Key Features
