@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom"; // import navigate
 import "../styles/login.css";
 import { login } from "../lib/authApi";
+import { Link } from "react-router-dom"
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -49,6 +50,11 @@ export default function Login() {
           />
           <button type="submit">Login</button>
         </form>
+
+        <div style={{marginTop: 8}}>
+          <Link to="/forgot-password">Forgot password?</Link>
+        </div>
+
         <p className="msg">{msg}</p>
       </div>
     </div>
