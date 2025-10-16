@@ -1,0 +1,42 @@
+{
+  "app.UserStatus": {
+    "field": "status",
+    "values": ["active", "inactive"]
+  },
+  "app.Gender": {
+    "field": "gender",
+    "values": ["Male", "Female", "Non-binary"]
+  },
+  "app.Sexuality": {
+    "field": "sexuality",
+    "values": ["Straight", "Gay", "Bisexual"]
+  },
+  "app.Ethnicity": {
+    "field": "ethnicity",
+    "values": ["Asian", "Black", "White", "Hispanic/Latino", "Middle Eastern", "Mixed", "Other"]
+  },
+  "app.DatingIntentions": {
+    "field": "intentions",
+    "values": ["Long-term", "Short-term", "Friendship", "Not sure"]
+  },
+  "app.WAM": {
+    "field": "wam",
+    "values": ["<50", "C", "D", "HD"]
+  },
+  "app.DegreeLevel": {
+    "field": "degree_level",
+    "values": ["Undergraduate", "Masters", "PhD"]
+  },
+  "app.Faculty": {
+    "field": "faculty",
+    "values": ["Engineering", "Science", "Business", "Arts & Social Sciences", "Medicine", "Law"]
+  },
+  "app.University": {
+    "field": "university",
+    "values": ["University of Sydney", "University of NSW", "University of Technology Sydney", "Macquarie University", "University of Wollongong", "Western Sydney University", "University of Newcastle"]
+  },
+  "app.Religion": {
+    "field": "religion",
+    "values": ["Atheist", "Christian", "Muslim", "Hindu", "Buddhist", "Jewish", "Other"]
+  }
+}

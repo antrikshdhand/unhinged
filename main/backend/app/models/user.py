@@ -104,5 +104,4 @@ class UserDetails(models.Model):
 
     religion = models.ForeignKey("Religion", on_delete=models.PROTECT)
 
-    created_at = models.DateTimeField(auto_now_add=True) # default now()
     updated_at = models.DateTimeField(auto_now=True) # update on save

@@ -74,6 +74,7 @@ Navigate to the `backend` folder of the project.
 
 1. Run migrations (on first launch):
 ```
+python manage.py makemigrations app 
 python manage.py migrate
 ```
 
