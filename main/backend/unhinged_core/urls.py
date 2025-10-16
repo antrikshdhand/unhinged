@@ -43,7 +43,7 @@ urlpatterns = [
 
     path("api/me/", Me.as_view(), name="me"),
     path("activate/<str:uid>/<str:token>/", activate_redirect, name="activate-redirect"),
-    path("reset-password/<str:uid>/<str:token>/", activate_redirect, name="reset-password"),
+    path("reset-password/<str:uid>/<str:token>/", reset_password_redirect, name="reset-password-redirect"),
 
     path('', home, name='home'),
     path('api/admin/users/', admin_users_list, name='admin_users_list'),

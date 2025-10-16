@@ -11,7 +11,7 @@ export default function ForgotPassword() {
         setMsg("");
         try {
           await requestPasswordReset(email);
-          setMsg("If user exists, we set a reset link. Check your inbox");
+          setMsg("If user exists, we sent a reset link. Check your inbox");
         } catch (err) {
           setMsg(
             "Could not reset, try again." +
