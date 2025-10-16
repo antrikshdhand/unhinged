@@ -10,6 +10,7 @@ const AdminUserDashboard = () => {
   const [error, setError] = useState(null);
   const [deactivating, setDeactivating] = useState(false);
   const [reason, setReason] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
 
   // For demo purposes, we'll use a hardcoded admin ID
   // In a real app, you'd get this from authentication context
@@ -31,6 +32,12 @@ const AdminUserDashboard = () => {
       setLoading(false);
     }
   };
+
+  // Filter users based on search term
+  const filteredUsers = users.filter(user => 
+    user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user.email.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const handleDeactivateUser = async () => {
     if (!selectedUser) return;
@@ -112,8 +119,10 @@ const AdminUserDashboard = () => {
             <h3 className="text-ink-800 font-semibold">Users</h3>
             <input
               type="text"
-              placeholder="Search"
+              placeholder="Search by name or email..."
               className="input w-60"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
@@ -131,35 +140,43 @@ const AdminUserDashboard = () => {
               </tr>
             </thead>
             <tbody>
-              {users.map((user) => (
-                <tr
-                  key={user.id}
-                  className={`cursor-pointer ${
-                    selectedUser?.id === user.id
-                      ? "bg-cream"
-                      : ""
-                  }`}
-                  onClick={() => setSelectedUser(user)}
-                >
-                  <td>{user.id}</td>
-                  <td>{user.name}</td>
-                  <td>{user.email}</td>
-                  <td>{user.joined}</td>
-                  <td>{user.lastLogin}</td>
-                  <td>
-                    <span
-                      className={`chip ${
-                        user.status === "Active"
-                          ? "chip--ok"
-                          : "chip--offline"
-                      }`}
-                    >
-                      {user.status}
-                    </span>
+              {filteredUsers.length > 0 ? (
+                filteredUsers.map((user) => (
+                  <tr
+                    key={user.id}
+                    className={`cursor-pointer ${
+                      selectedUser?.id === user.id
+                        ? "bg-cream"
+                        : ""
+                    }`}
+                    onClick={() => setSelectedUser(user)}
+                  >
+                    <td>{user.id}</td>
+                    <td>{user.name}</td>
+                    <td>{user.email}</td>
+                    <td>{user.joined}</td>
+                    <td>{user.lastLogin}</td>
+                    <td>
+                      <span
+                        className={`chip ${
+                          user.status === "Active"
+                            ? "chip--ok"
+                            : "chip--offline"
+                        }`}
+                      >
+                        {user.status}
+                      </span>
+                    </td>
+                    <td>→</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="7" className="text-center text-gray-500 py-4">
+                    {searchTerm ? 'No users found matching your search.' : 'No users found.'}
                   </td>
-                  <td>→</td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
 
