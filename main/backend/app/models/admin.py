@@ -13,12 +13,14 @@ class Admin(models.Model):
     
 class BlockedUser(models.Model):
     blocker = models.ForeignKey(
-        settings.AUTH_USER_MODEL, 
-        on_delete=models.CASCADE
+        settings.AUTH_USER_MODEL,
+        related_name="blocked_by",
+        on_delete=models.CASCADE,
     )
     blocked = models.ForeignKey(
-        settings.AUTH_USER_MODEL, 
-        on_delete=models.CASCADE
+        settings.AUTH_USER_MODEL,
+        related_name="blocked_user",
+        on_delete=models.CASCADE,
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -33,10 +35,12 @@ class Report(models.Model):
 
     reporter = models.ForeignKey(
         settings.AUTH_USER_MODEL,
+        related_name="reported_by",
         on_delete=models.CASCADE,
     )
     reported = models.ForeignKey(
         settings.AUTH_USER_MODEL,
+        related_name="reported_user",
         on_delete=models.CASCADE,
     )
 
@@ -57,10 +61,12 @@ class ModerationLog(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
+        related_name="moderated_user",
         on_delete=models.CASCADE,
     )
     moderator = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
+        "Admin",
+        related_name="moderated_by",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
