@@ -1,54 +1,69 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
+import { adminApi } from "../lib/api";
 import "../styles/styles.css";
 
 const AdminReportDashboard = () => {
   const [selectedReport, setSelectedReport] = useState(null);
+  const [reports, setReports] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Placeholder user data (replace with dynamic data later)
-  const reports = [
-    {
-      id: 1,
-      date: "2025-01-15 09:23",
-      reporteduser: "Izzy Stevens",
-      reportedby: "Marvin Jones",
-      reason: "Inappropriate behavior",
-      description: "she has nude pictures.",
-      status: "Active",
-    },
-    {
-      id: 2,
-      date: "2025-01-20 01:22",
-      reporteduser: "Jane Doe",
-      reportedby: "Jeff Harrison",
-      reason: "Spam",
-      description: "This user is spamming the chat.",
-      status: "Active",
-    },
-  ];
+  useEffect(() => {
+    fetchReports();
+  }, []);
+
+  const fetchReports = async () => {
+    try {
+      setLoading(true);
+      const response = await adminApi.getReports();
+      setReports(response.reports);
+    } catch (err) {
+      console.error("Full error:", err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        Loading reports...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex justify-center items-center min-h-screen text-red-600">
+        Error: {error}
+      </div>
+    );
+  }
 
   return (
     <div className="flex">
       {/* Sidebar */}
       <aside className="card w-56 bg-white rounded-2xl shadow-md p-6 flex flex-col gap-4">
         <h2 className="text-ink-800 font-semibold">UnHinged Admin</h2>
-      <nav className="flex flex-col gap-3">
-        <NavLink
-          to="/admin/users"
-          className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"}`}
-        >
-          Users
-        </NavLink>
+        <nav className="flex flex-col gap-3">
+          <NavLink
+            to="/admin/users"
+            className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"}`}
+          >
+            Users
+          </NavLink>
 
-        <NavLink
-          to="/admin/reports"
-          className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"}`}
-        >
-          Reports
-        </NavLink>
+          <NavLink
+            to="/admin/reports"
+            className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"}`}
+          >
+            Reports
+          </NavLink>
 
-        <button className="btn btn--outline mt-auto">Logout</button>
-      </nav>
+          <button className="btn btn--outline mt-auto">Logout</button>
+        </nav>
       </aside>
 
       {/* Main Content */}
@@ -78,31 +93,30 @@ const AdminReportDashboard = () => {
               </tr>
             </thead>
             <tbody>
-              {reports.map((r, idx) => (
+              {reports.map((report) => (
                 <tr
-                  key={idx}
+                  key={report.id}
                   className={`cursor-pointer ${
-                    selectedReport?.id === r.id
+                    selectedReport?.id === report.id
                       ? "bg-cream"
                       : ""
                   }`}
-                  onClick={() => setSelectedReport(r)}
+                  onClick={() => setSelectedReport(report)}
                 >
-                  <td>{r.id}</td>
-                  <td>{r.date}</td>
-                  <td>{r.reporteduser}</td>
-                  <td>{r.reportedby}</td>
-                  <td>{r.reason}</td>
-                  <td>{r.status}</td>
+                  <td>{report.id}</td>
+                  <td>{report.date}</td>
+                  <td>{report.reportedUser}</td>
+                  <td>{report.reportedBy}</td>
+                  <td>{report.reason}</td>
                   <td>
                     <span
                       className={`chip ${
-                        r.status === "Active"
+                        report.status === "Active"
                           ? "chip--ok"
                           : "chip--offline"
                       }`}
                     >
-                      {r.status}
+                      {report.status}
                     </span>
                   </td>
                   <td>→</td>
@@ -111,12 +125,16 @@ const AdminReportDashboard = () => {
             </tbody>
           </table>
 
-          {/* User Details Panel */}
+          {/* Report Details Panel */}
           {selectedReport && (
             <div className="card mt-4">
-              <h4 className="font-semibold mb-2">{selectedReport.id}</h4>
-              <p className="text-gray-700">User Name: {selectedReport.reporteduser}</p>
-              <p className="text-gray-700">Age: {selectedReport.description}</p>
+              <h4 className="font-semibold mb-2">Report #{selectedReport.id}</h4>
+              <p className="text-gray-700">Reported User: {selectedReport.reportedUser}</p>
+              <p className="text-gray-700">Reported By: {selectedReport.reportedBy}</p>
+              <p className="text-gray-700">Reason: {selectedReport.reason}</p>
+              <p className="text-gray-700">Description: {selectedReport.description}</p>
+              <p className="text-gray-700">Date: {selectedReport.date}</p>
+              <p className="text-gray-700">Status: {selectedReport.status}</p>
               <p className="mt-2 text-muted text-sm">
                 Reason for action
               </p>

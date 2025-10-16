@@ -1,27 +1,84 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
+import { adminApi } from "../lib/api";
 import "../styles/styles.css";
 
 const AdminUserDashboard = () => {
   const [selectedUser, setSelectedUser] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [deactivating, setDeactivating] = useState(false);
+  const [reason, setReason] = useState('');
 
-  // Placeholder user data (replace with dynamic data later)
-  const users = [
-    {
-      username: "Jane Doe",
-      joined: "2025-01-15 09:23",
-      lastLogin: "2025-07-20 10:55",
-      age: 26,
-      status: "Active",
-    },
-    {
-      username: "Izzy Stevens",
-      joined: "2025-01-10 01:22",
-      lastLogin: "2025-01-28 19:04",
-      age: 28,
-      status: "Inactive",
-    },
-  ];
+  // For demo purposes, we'll use a hardcoded admin ID
+  // In a real app, you'd get this from authentication context
+  const CURRENT_ADMIN_ID = 1; // Replace with actual admin user ID
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const response = await adminApi.getUsers();
+      setUsers(response.users);
+    } catch (err) {
+      console.error("Full error:", err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeactivateUser = async () => {
+    if (!selectedUser) return;
+    
+    if (!reason.trim()) {
+      alert('Please provide a reason for deactivation');
+      return;
+    }
+    
+    try {
+      setDeactivating(true);
+      await adminApi.deactivateUser(selectedUser.id, CURRENT_ADMIN_ID, reason.trim());
+      
+      // Update the user in the local state
+      setUsers(users.map(user => 
+        user.id === selectedUser.id 
+          ? { ...user, status: 'Inactive' }
+          : user
+      ));
+      
+      // Update selected user
+      setSelectedUser({ ...selectedUser, status: 'Inactive' });
+      setReason('');
+      
+      alert('User account has been deactivated successfully and logged to moderation records');
+    } catch (err) {
+      console.error('Deactivation error:', err);
+      alert('Failed to deactivate user: ' + err.message);
+    } finally {
+      setDeactivating(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        Loading users...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex justify-center items-center min-h-screen text-red-600">
+        Error: {error}
+      </div>
+    );
+  }
 
   return (
     <div className="flex">
@@ -64,38 +121,40 @@ const AdminUserDashboard = () => {
           <table className="table">
             <thead>
               <tr>
-                <th>User Name</th>
-                <th>Date Joined</th>
+                <th>User ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Joined</th>
                 <th>Last Login</th>
-                <th>Age</th>
                 <th>Status</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {users.map((u, idx) => (
+              {users.map((user) => (
                 <tr
-                  key={idx}
+                  key={user.id}
                   className={`cursor-pointer ${
-                    selectedUser?.username === u.username
+                    selectedUser?.id === user.id
                       ? "bg-cream"
                       : ""
                   }`}
-                  onClick={() => setSelectedUser(u)}
+                  onClick={() => setSelectedUser(user)}
                 >
-                  <td>{u.username}</td>
-                  <td>{u.joined}</td>
-                  <td>{u.lastLogin}</td>
-                  <td>{u.age}</td>
+                  <td>{user.id}</td>
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>{user.joined}</td>
+                  <td>{user.lastLogin}</td>
                   <td>
                     <span
                       className={`chip ${
-                        u.status === "Active"
+                        user.status === "Active"
                           ? "chip--ok"
                           : "chip--offline"
                       }`}
                     >
-                      {u.status}
+                      {user.status}
                     </span>
                   </td>
                   <td>→</td>
@@ -107,18 +166,36 @@ const AdminUserDashboard = () => {
           {/* User Details Panel */}
           {selectedUser && (
             <div className="card mt-4">
-              <h4 className="font-semibold mb-2">{selectedUser.username}</h4>
-              <p className="text-gray-700">User Name: {selectedUser.username}</p>
-              <p className="text-gray-700">Age: {selectedUser.age}</p>
-              <p className="text-gray-700">University: UNSW</p>
-              <p className="text-gray-700">Ethnicity: American</p>
-              <p className="text-gray-700">Sexuality: Straight</p>
+              <h4 className="font-semibold mb-2">{selectedUser.name}</h4>
+              <p className="text-gray-700">Email: {selectedUser.email}</p>
+              <p className="text-gray-700">First Name: {selectedUser.firstName}</p>
+              <p className="text-gray-700">Last Name: {selectedUser.lastName}</p>
+              <p className="text-gray-700">Joined: {selectedUser.joined}</p>
+              <p className="text-gray-700">Last Login: {selectedUser.lastLogin}</p>
+              {selectedUser.age && (
+                <p className="text-gray-700">Age: {selectedUser.age}</p>
+              )}
+              <p className="text-gray-700">Staff: {selectedUser.isStaff ? "Yes" : "No"}</p>
+              <p className="text-gray-700">Superuser: {selectedUser.isSuperuser ? "Yes" : "No"}</p>
               <p className="mt-2 text-muted text-sm">
-                Reason for action
+                Reason for action *
               </p>
-              <textarea className="textarea mt-1"></textarea>
+              <textarea 
+                className="textarea mt-1"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Enter reason for deactivation (required)..."
+                disabled={selectedUser.status === 'Inactive'}
+              ></textarea>
               <div className="mt-4">
-                <button className="btn btn--danger">Deactivate Account</button>
+                <button 
+                  className="btn btn--danger"
+                  onClick={handleDeactivateUser}
+                  disabled={deactivating || selectedUser.status === 'Inactive' || !reason.trim()}
+                >
+                  {deactivating ? 'Deactivating...' : 
+                   selectedUser.status === 'Inactive' ? 'Account Inactive' : 'Deactivate Account'}
+                </button>
               </div>
             </div>
           )}
