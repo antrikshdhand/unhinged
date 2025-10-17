@@ -44,30 +44,30 @@ const AdminReportDashboard = () => {
 
   return (
     <div className="flex">
-      {/* Sidebar */}
-      <aside className="card w-56 bg-white rounded-2xl shadow-md p-6 flex flex-col gap-4">
-        <h2 className="text-ink-800 font-semibold">UnHinged Admin</h2>
-        <nav className="flex flex-col gap-3">
-          <NavLink
-            to="/admin/users"
-            className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"}`}
-          >
-            Users
-          </NavLink>
-
-          <NavLink
-            to="/admin/reports"
-            className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"}`}
-          >
-            Reports
-          </NavLink>
-
-          <button className="btn btn--outline mt-auto">Logout</button>
-        </nav>
-      </aside>
+          {/* Sidebar */}
+          <aside className="card w-40 bg-white rounded-2xl shadow-md p-6 flex flex-col gap-4 h-fit">
+            <h2 className="text-ink-800 font-semibold mb-4">UnHinged Admin</h2>
+            <nav className="flex flex-col gap-3">
+              <NavLink
+                to="/admin/users"
+                className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"} w-full`}
+              >
+                Users
+              </NavLink>
+    
+              <NavLink
+                to="/admin/reports"
+                className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"} w-full`}
+              >
+                Reports
+              </NavLink>
+    
+              <button className="btn btn--outline w-full mt-auto">Logout</button>
+            </nav>
+          </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-6">
+      <main className="flex-1 px-6">
         <div className="card">
           {/* Search bar */}
           <div className="flex justify-between items-center mb-4 gap-6">
