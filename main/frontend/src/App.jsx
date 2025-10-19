@@ -16,6 +16,8 @@ import AdminUserDashboard from "./pages/admin-user.jsx";
 import Register from "./pages/register.jsx";
 import Activate from "./pages/activate.jsx";
 import Login from "./pages/login.jsx";
+import ForgotPassword from "./pages/forgotPassword.jsx";
+import ResetPassword from "./pages/resetPassword.jsx";
 
 export default function App() {
   return (
@@ -27,6 +29,8 @@ export default function App() {
           <Route path="/register" element={<Register />} /> 
           <Route path="/activate/:uid/:token" element={<Activate />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
           {/* <Route path="/home" element={<Home />} /> */}
           {/* <Route path="/profile" element={<UserProfile />} /> */}
           {/* <Route path="/chat" element={<Chat />} /> */}

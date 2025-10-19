@@ -25,6 +25,8 @@ from app.views import home, admin_users_list, admin_deactivate_user, admin_repor
 def activate_redirect(request, uid, token):
     return redirect(f"http://localhost:5173/activate/{uid}/{token}")
 
+def reset_password_redirect(request, uid, token):
+    return redirect(f"http://localhost:5173/reset-password/{uid}/{token}")
 urlpatterns = [
     path('admin/', admin.site.urls),
 
@@ -40,7 +42,8 @@ urlpatterns = [
     path("api/auth/jwt/logout/", CookieLogoutView.as_view(), name="jwt-logout"),
 
     path("api/me/", Me.as_view(), name="me"),
-    path("activate/<str:uid>/<str:token>/", activate_redirect, name="activate-redirect")
+    path("activate/<str:uid>/<str:token>/", activate_redirect, name="activate-redirect"),
+    path("reset-password/<str:uid>/<str:token>/", reset_password_redirect, name="reset-password-redirect"),
 
     path('', home, name='home'),
     path('api/admin/users/', admin_users_list, name='admin_users_list'),
