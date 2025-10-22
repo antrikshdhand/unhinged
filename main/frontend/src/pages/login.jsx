@@ -14,11 +14,17 @@ export default function Login() {
   async function onSubmit(e) {
     e.preventDefault();
     try {
-      await login(email, password);
+      const loginResponse = await login(email, password);
       setMsg("✅ Logged in successfully!");
       
-      // Redirect to user profile
-      navigate("/profile"); // adjust path if needed
+      // Check if user is a superuser/admin
+      if (loginResponse.user && loginResponse.user.is_superuser) {
+        // Redirect to admin dashboard
+        navigate("/admin/users");
+      } else {
+        // Redirect to regular user profile
+        navigate("/profile");
+      }
     } catch (err) {
       setMsg(
         "❌ Login failed: " +

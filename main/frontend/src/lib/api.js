@@ -7,6 +7,8 @@ const api = axios.create({
   withCredentials: true,
 });
 
+export const API_BASE_URL = 'http://localhost:8000';
+
 // Add interceptors here if needed
 api.defaults.xsrfCookieName = 'csrftoken';
 api.defaults.xsrfHeaderName = 'X-CSRFToken'
@@ -89,8 +91,6 @@ api.interceptors.response.use(
   }
 
 );
-
-const API_BASE_URL = 'http://localhost:8000';
 
 export const adminApi = {
   async getUsers() {
