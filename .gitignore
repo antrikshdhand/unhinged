@@ -48,3 +48,5 @@ db.sqlite3
 .venv/*
 .virt
 .virt/*
+
+.pytest_cache
