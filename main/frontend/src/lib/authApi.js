@@ -66,3 +66,16 @@ export async function logout() {
 export function me() {
     return api.get('/me/');
 }
+
+export function requestPasswordReset(email) {
+    return api.post('/auth/users/reset_password/', {email})
+}
+
+export function confirmResetPassword(uid, token, new_password) {
+    return api.post('/auth/users/reset_password_confirm/', {
+        uid,
+        token,
+        new_password,
+        re_new_password: new_password
+    });
+}
