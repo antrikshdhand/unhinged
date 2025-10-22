@@ -1,5 +1,6 @@
 import api from './api';
 import { setToken, removeToken } from './auth';
+import { API_BASE_URL } from './api';
 
 // payload must include: email, password, re_password, first_name, last_name, dob, phone
 export function register(payload) {

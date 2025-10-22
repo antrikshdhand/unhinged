@@ -28,7 +28,7 @@ def populate_lookups(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('app', '0001_initial'),
+        ('app', '0002_casestatus_moderationactions_reportreason_admin_and_more'),
     ]
 
     operations = [
