@@ -11,8 +11,51 @@ export function activate(uid, token) {
 }
 
 export async function login(email, password) {
-    const { data } = await api.post('/auth/jwt/create/', { email, password });
-    setToken(data.access);
+  try {
+    // Step 1: Login and get tokens
+    const loginResponse = await fetch(`${API_BASE_URL}/api/auth/jwt/create/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (!loginResponse.ok) {
+      throw new Error('Login failed');
+    }
+
+    const tokens = await loginResponse.json();
+    
+    // Step 2: Get user profile data using the access token
+    const userResponse = await fetch(`${API_BASE_URL}/api/me/`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${tokens.access}`,
+      },
+    });
+
+    if (!userResponse.ok) {
+      throw new Error('Failed to fetch user data');
+    }
+
+    const userData = await userResponse.json();
+
+    // Step 3: Store tokens in localStorage
+    localStorage.setItem('access_token', tokens.access);
+    localStorage.setItem('refresh_token', tokens.refresh);
+    
+    // Step 4: Return combined response with user data
+    return {
+      ...tokens,
+      user: userData
+    };
+    
+  } catch (error) {
+    console.error('Login error:', error);
+    throw error;
+  }
 }
   
 export async function logout() {
