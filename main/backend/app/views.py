@@ -34,7 +34,7 @@ def admin_users_list(request):
                 'email': user.email,
                 'joined': user.created_at.strftime('%Y-%m-%d %H:%M'),
                 'lastLogin': user.last_login.strftime('%Y-%m-%d %H:%M') if user.last_login else 'Never',
-                'age': getattr(user, 'age', None),
+                'age': user.get_age(),
                 'status': 'Active' if user.is_active else 'Inactive',
                 'isStaff': getattr(user, 'is_staff', False),
                 'isSuperuser': getattr(user, 'is_superuser', False),
@@ -132,6 +132,8 @@ def admin_reports_list(request):
                 "status": report.case_status.status,  # e.g., "under review"
                 "reportedUserId": str(report.reported.id),
                 "reporterId": str(report.reporter.id),
+                "createdAt": report.created_at,
+                "resolvedAt": report.resolved_at or ""
             })
 
         response = JsonResponse({"reports": reports_data})

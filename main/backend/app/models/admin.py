@@ -56,7 +56,7 @@ class Report(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
-    resolved_at = models.DateTimeField(auto_now=True)
+    resolved_at = models.DateTimeField(null=True)
 
     def __str__(self):
         return f"Report ({self.reason}) - {self.reporter.email} -> {self.reported.email}"
@@ -78,7 +78,6 @@ class ModerationLog(models.Model):
     action = models.ForeignKey("ModerationActions", on_delete=models.PROTECT)
     reason = models.TextField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-    resolved_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f"{self.action} - {self.user.email}"

@@ -265,8 +265,7 @@ class Command(BaseCommand):
                     description=fake.sentence(nb_words=10),
                     case_status=case_status,
                     admin=admin,
-                    created_at=fake.date_time_between(start_date="-30d", end_date="now", tzinfo=datetime.timezone.utc),
-                    resolved_at=fake.date_time_between(start_date="-7d", end_date="now", tzinfo=datetime.timezone.utc),
+                    created_at=fake.date_time_between(start_date="-30d", end_date="now", tzinfo=datetime.timezone.utc)
                 )
 
                 created_reports += 1

@@ -31,6 +31,7 @@ const AdminReportDashboard = () => {
       await adminApi.updateReportStatus(reportId, "Dismissed");
       alert("Report dismissed successfully.");
       await fetchReports(); // refresh the list
+      setSelectedReport(null);
     } catch (err) {
       alert("Failed to dismiss report: " + err.message);
     }
@@ -53,6 +54,7 @@ const AdminReportDashboard = () => {
 
       alert("User has been deactivated and report closed.");
       await fetchReports(); // refresh the list
+      setSelectedReport(null);
     } catch (err) {
       alert("Failed to deactivate user: " + err.message);
     }
@@ -61,12 +63,12 @@ const AdminReportDashboard = () => {
   const getChipClass = (status) => {
     switch (status) {
       case "Dismissed":
-        return "chip--ok";          // green
+        return "chip--ok";
       case "User deactivated":
-        return "chip--offline";     // red
+        return "chip--offline";
       case "Reported":
       default:
-        return "chip--muted";       // grey
+        return "chip--warn";
     }
   };
 
@@ -110,7 +112,12 @@ const AdminReportDashboard = () => {
             Reports
           </NavLink>
 
-          <button className="btn btn--outline w-full mt-auto">Logout</button>
+          <NavLink
+            to="/logout"
+            className="btn btn--outline"
+          >
+            Logout
+          </NavLink>        
         </nav>
       </aside>
 
@@ -140,9 +147,8 @@ const AdminReportDashboard = () => {
               {reports.map((report) => (
                 <tr
                   key={report.id}
-                  className={`cursor-pointer ${
-                    selectedReport?.id === report.id ? "bg-cream" : ""
-                  }`}
+                  className={`cursor-pointer ${selectedReport?.id === report.id ? "bg-cream" : ""
+                    }`}
                   onClick={() => setSelectedReport(report)}
                 >
                   <td>{report.id}</td>
@@ -169,7 +175,7 @@ const AdminReportDashboard = () => {
               </h3>
 
               {/* Top metadata bar */}
-              <div className="flex flex-wrap justify-between items-center bg-gray-100 rounded-lg px-6 py-3 mb-4 text-sm text-gray-800 shadow-sm">
+              <div className="flex flex-wrap rounded-xl justify-between items-center bg-gray-100 px-6 py-3 mb-4 text-sm text-gray-800 shadow-sm">
                 <p>
                   <span className="font-medium">Reported User:</span>{" "}
                   <a
@@ -209,21 +215,52 @@ const AdminReportDashboard = () => {
                 </p>
               </div>
 
-              {/* Action buttons */}
-              <div className="flex gap-3 mt-8">
-                <button
-                  className="btn rounded-full px-4 py-2 font-medium shadow-sm transition"
-                  onClick={() => handleDismissReport(selectedReport.id)}
-                >
-                  Dismiss Report
-                </button>
-                <button
-                  className="btn rounded-full px-4 py-2 font-semibold shadow-sm transition"
-                  onClick={() => handleDeactivateAccount(selectedReport)}
-                >
-                  Deactivate Account
-                </button>
-              </div>
+              {/* Conditional Footer */}
+              {selectedReport.status === "Reported" ? (
+                // Show action buttons
+                <div className="flex gap-3 mt-8">
+                  <button
+                    className="btn rounded-full px-4 py-2 font-medium shadow-sm transition"
+                    onClick={() => handleDismissReport(selectedReport.id)}
+                  >
+                    Dismiss Report
+                  </button>
+                  <button
+                    className="btn rounded-full px-4 py-2 font-semibold shadow-sm transition"
+                    onClick={() => handleDeactivateAccount(selectedReport)}
+                  >
+                    Deactivate Account
+                  </button>
+                </div>
+              ) : (
+                // Show summary text instead
+                <div className="mt-8 bg-white border border-gray-300 px-6 py-4 text-sm text-gray-800">
+                  <p className="leading-snug">
+                    {/* <span className="font-semibold">Result:</span>{" "} */}
+                    {selectedReport.status === "Dismissed" && (
+                      <>Case dismissed at{" "}
+                        <span className="italic text-gray-600">
+                          {selectedReport.resolvedAt
+                            ? new Date(selectedReport.resolvedAt).toLocaleString()
+                            : "unknown time"}
+                        </span>.</>
+                    )}
+                    {selectedReport.status === "User deactivated" && (
+                      <>User{" "}
+                        <span className="font-medium text-gray-900">
+                          {selectedReport.reportedUser}
+                        </span>{" "}
+                        was deactivated at{" "}
+                        <span className="italic text-gray-600">
+                          {selectedReport.resolvedAt
+                            ? new Date(selectedReport.resolvedAt).toLocaleString()
+                            : "unknown time"}
+                        </span>.</>
+                    )}
+                  </p>
+                </div>
+
+              )}
             </div>
           )}
         </div>
