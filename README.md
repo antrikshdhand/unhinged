@@ -48,6 +48,8 @@ brew services start postgresql@17
 # Check installation
 psql --version
 ```
+To start a PostgresSQL service:
+```sudo service postgresql start```
 
 2. Set up user and database
 
@@ -61,9 +63,8 @@ postgres=# \q
 The `postgres` user should now be set up. To set up the database:
 
 ```
-psql -U postgres
+psql -U postgres or sudo -u postgres psql
 postgres=# CREATE DATABASE unhinged;
-CREATE DATABASE
 ```
 
 Ensure to update your `backend/.env` file with the database password.

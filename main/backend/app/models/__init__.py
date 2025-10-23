@@ -13,9 +13,14 @@ from .admin import (
     Admin, BlockedUser, Report, ModerationLog
 )
 
+from .prompts import (
+    Prompt, PromptResponse, ProfilePhoto 
+)
+
 __all__ = [
     "Gender", "Sexuality", "Ethnicity", "DatingIntentions", "WAM",
     "DegreeLevel", "Faculty", "University", "Religion", 
     "User", "UserStatus", "UserDetails", "ModerationActions", "CaseStatus",
-    "ReportReason", "Admin", "BlockedUser", "Report", "ModerationLog"
+    "ReportReason", "Admin", "BlockedUser", "Report", "ModerationLog",
+    "Prompt", "PromptResponse", "ProfilePhoto"
 ]

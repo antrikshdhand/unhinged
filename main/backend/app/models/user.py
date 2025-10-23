@@ -53,7 +53,7 @@ class User(auth.models.AbstractBaseUser, PermissionsMixin):
     phone = models.CharField(max_length=10, validators=[valid_phone]) # Must be 04XXXXXXXX
 
     status = models.ForeignKey("UserStatus", on_delete=models.PROTECT)    
-    # profile_photo = # TODO
+    profile_photo = models.ForeignKey('ProfilePhoto', null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
 
     created_at = models.DateTimeField(auto_now_add=True)
     last_active = models.DateTimeField(auto_now=True)
