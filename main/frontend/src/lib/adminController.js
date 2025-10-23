@@ -11,7 +11,6 @@ export const adminApi = {
       });
 
       const responseText = await response.text();
-      console.log('Users response:', responseText);
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
@@ -63,7 +62,6 @@ export const adminApi = {
       });
 
       const responseText = await response.text();
-      console.log('Reports response:', responseText);
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
