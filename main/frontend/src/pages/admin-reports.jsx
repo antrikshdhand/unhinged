@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { adminApi } from "../lib/api";
+import { adminApi } from "../lib/adminController";
 import "../styles/styles.css";
 
 const AdminReportDashboard = () => {
