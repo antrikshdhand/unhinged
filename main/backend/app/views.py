@@ -12,7 +12,7 @@ def home(request):
     return render(request, "app/home.html")
 
 @csrf_exempt
-# @staff_member_required
+@staff_member_required
 @require_http_methods(["GET"])
 def admin_users_list(request):
     """API endpoint to get all users for admin dashboard"""
@@ -49,7 +49,7 @@ def admin_users_list(request):
         return JsonResponse({'error': str(e)}, status=500)
 
 @csrf_exempt
-# @staff_member_required
+@staff_member_required
 @require_http_methods(["POST"])
 def admin_deactivate_user(request):
     """API endpoint to deactivate a user account and create moderation log"""
@@ -105,7 +105,7 @@ def admin_deactivate_user(request):
         return JsonResponse({'error': str(e)}, status=500)
 
 @csrf_exempt
-# @staff_member_required
+@staff_member_required
 @require_http_methods(["GET"])
 def admin_reports_list(request):
     """API endpoint to get all reports for admin dashboard"""
@@ -145,3 +145,29 @@ def admin_reports_list(request):
         return response
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
+
+@csrf_exempt
+@staff_member_required
+@require_http_methods(["GET"])
+def admin_report_reasons_list(request):
+    """API endpoint to get all possible report reasons from lookup table"""
+    try:
+        from .models.admin import ReportReason
+
+        reasons = ReportReason.objects.all().order_by("reason")
+        data = [
+            {
+                "id": reason.id,
+                "reason": reason.reason,
+            }
+            for reason in reasons
+        ]
+
+        response = JsonResponse({"report_reasons": data})
+        response["Access-Control-Allow-Origin"] = "*"
+        response["Access-Control-Allow-Methods"] = "GET"
+        response["Access-Control-Allow-Headers"] = "Content-Type"
+        return response
+
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)

@@ -9,14 +9,14 @@ export const adminApi = {
           'Content-Type': 'application/json',
         },
       });
-      
+
       const responseText = await response.text();
       console.log('Users response:', responseText);
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
       }
-      
+
       return JSON.parse(responseText);
     } catch (error) {
       console.error('API Error:', error);
@@ -60,18 +60,41 @@ export const adminApi = {
           'Content-Type': 'application/json',
         },
       });
-      
+
       const responseText = await response.text();
       console.log('Reports response:', responseText);
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
       }
-      
+
       return JSON.parse(responseText);
     } catch (error) {
       console.error('Reports API Error:', error);
       throw error;
     }
   },
+
+  async getReportReasons() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/admin/report_reasons/`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const responseText = await response.text();
+      console.log('Reports response:', responseText);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
+      }
+
+      return JSON.parse(responseText);
+    } catch (error) {
+      console.error('Reports API Error:', error);
+      throw error;
+    }
+  }
 };
