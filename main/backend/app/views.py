@@ -50,55 +50,53 @@ def admin_users_list(request):
 
 @csrf_exempt
 @require_http_methods(["POST"])
-def admin_deactivate_user(request):
-    """API endpoint to deactivate a user account and create moderation log"""
+def admin_set_user_status(request):
+    """API endpoint to set a user's active/inactive status and create a moderation log"""
     try:
         data = json.loads(request.body)
         print(data)
+
         user_id = data.get('user_id')
         moderator_id = data.get('moderator_id')
+        status = data.get('status')  # expected values: "Active" or "Inactive"
         reason = data.get('reason', '')
-        
+
         if not user_id:
             return JsonResponse({'error': 'User ID is required'}, status=400)
-        
         if not moderator_id:
             return JsonResponse({'error': 'Moderator ID is required'}, status=400)
-        
+        if not status:
+            return JsonResponse({'error': 'Status is required'}, status=400)
         if not reason.strip():
             return JsonResponse({'error': 'Reason is required'}, status=400)
-        
-        # Get the user to deactivate
+
+        # Get the target user and moderator
         user = User.objects.get(id=user_id)
-        
-        # Get the moderator (admin user)
         moderator = Admin.objects.get(id=moderator_id)
 
-        # Get deactivate
-        action = ModerationActions.objects.get(action='deactivate')
-        
-        # Deactivate the user
-        user.is_active = False
+        # Determine action name for logging
+        action_name = 'reactivate' if status.lower() == 'active' else 'deactivate'
+        action = ModerationActions.objects.get(action=action_name)
+
+        # Update user status
+        user.is_active = status.lower() == 'active'
         user.save()
-        
-        # Create moderation log entry
+
+        # Log moderation action
         moderation_log = ModerationLog.objects.create(
             user_id=user.id,
             moderator_id=moderator.id,
             action=action,
             reason=reason
         )
-        
-        response = JsonResponse({
+
+        message = f"User {user.email} has been set to {status}"
+        return JsonResponse({
             'success': True,
-            'message': f'User {user.email} has been deactivated',
+            'message': message,
             'moderation_log_id': moderation_log.id
         })
-        response['Access-Control-Allow-Origin'] = '*'
-        response['Access-Control-Allow-Methods'] = 'POST'
-        response['Access-Control-Allow-Headers'] = 'Content-Type'
-        return response
-        
+
     except User.DoesNotExist:
         return JsonResponse({'error': 'User or moderator not found'}, status=404)
     except json.JSONDecodeError:

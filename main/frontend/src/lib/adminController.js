@@ -24,9 +24,9 @@ export const adminApi = {
     }
   },
 
-  async deactivateUser(userId, moderatorId, reason) {
+  async setUserStatus(userId, moderatorId, status, reason) {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/admin/users/deactivate/`, {
+      const response = await fetch(`${API_BASE_URL}/api/admin/users/set_status/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -34,12 +34,13 @@ export const adminApi = {
         body: JSON.stringify({
           user_id: userId,
           moderator_id: moderatorId,
-          reason: reason
+          status,
+          reason
         }),
       });
 
       const responseText = await response.text();
-      console.log('Deactivate response:', responseText);
+      console.log('Set user status response:', responseText);
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
@@ -47,7 +48,7 @@ export const adminApi = {
 
       return JSON.parse(responseText);
     } catch (error) {
-      console.error('Deactivate API Error:', error);
+      console.error('SetUserStatus API Error:', error);
       throw error;
     }
   },
@@ -96,5 +97,6 @@ export const adminApi = {
       console.error('Reports API Error:', error);
       throw error;
     }
-  }
+  },
+
 };

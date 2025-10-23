@@ -30,42 +30,33 @@ const AdminUserDashboard = () => {
   };
 
   // Filter users based on search term
-  const filteredUsers = users.filter(user => 
+  const filteredUsers = users.filter(user =>
     user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     user.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleDeactivateUser = async () => {
+  const handleToggleUserStatus = async () => {
     if (!selectedUser) return;
-    
     if (!reason.trim()) {
-      alert('Please provide a reason for deactivation');
+      alert('Please provide a reason for this action.');
       return;
     }
-    
+
+    const newStatus = selectedUser.status === "Active" ? "Inactive" : "Active";
+    const moderatorId = localStorage.getItem("admin_id");
+
     try {
       setDeactivating(true);
-      
-      console.log(localStorage.getItem("admin_id"));
-      console.log(selectedUser.id);
+      await adminApi.setUserStatus(selectedUser.id, moderatorId, newStatus, reason.trim());
 
-      await adminApi.deactivateUser(selectedUser.id, localStorage.getItem("admin_id"), reason.trim());
-      
-      // Update the user in the local state
-      setUsers(users.map(user => 
-        user.id === selectedUser.id 
-          ? { ...user, status: 'Inactive' }
-          : user
+      setUsers(users.map(user =>
+        user.id === selectedUser.id ? { ...user, status: newStatus } : user
       ));
-      
-      // Update selected user
-      setSelectedUser({ ...selectedUser, status: 'Inactive' });
+      setSelectedUser({ ...selectedUser, status: newStatus });
       setReason('');
-      
-      alert('User account has been deactivated successfully and logged to moderation records');
+      alert(`User has been set to ${newStatus}.`);
     } catch (err) {
-      console.error('Deactivation error:', err);
-      alert('Failed to deactivate user: ' + err.message);
+      alert('Failed to update user: ' + err.message);
     } finally {
       setDeactivating(false);
     }
@@ -144,11 +135,10 @@ const AdminUserDashboard = () => {
                   filteredUsers.map((user) => (
                     <tr
                       key={user.id}
-                      className={`cursor-pointer ${
-                        selectedUser?.id === user.id
+                      className={`cursor-pointer ${selectedUser?.id === user.id
                           ? "bg-cream"
                           : ""
-                      }`}
+                        }`}
                       onClick={() => setSelectedUser(user)}
                     >
                       <td>{user.id}</td>
@@ -158,11 +148,10 @@ const AdminUserDashboard = () => {
                       <td>{user.lastLogin}</td>
                       <td>
                         <span
-                          className={`chip ${
-                            user.status === "Active"
+                          className={`chip ${user.status === "Active"
                               ? "chip--ok"
                               : "chip--offline"
-                          }`}
+                            }`}
                         >
                           {user.status}
                         </span>
@@ -197,21 +186,24 @@ const AdminUserDashboard = () => {
                 <p className="mt-2 text-muted text-sm">
                   Reason for action *
                 </p>
-                <textarea 
+                <textarea
                   className="textarea mt-1"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="Enter reason for deactivation (required)..."
-                  disabled={selectedUser.status === 'Inactive'}
+                  placeholder="Enter reason for this action..."
                 ></textarea>
                 <div className="mt-4">
-                  <button 
-                    className="btn btn--danger"
-                    onClick={handleDeactivateUser}
-                    disabled={deactivating || selectedUser.status === 'Inactive' || !reason.trim()}
+                  <button
+                    className={`btn ${selectedUser.status === 'Active' ? 'btn--danger' : 'btn--ok'}`}
+                    onClick={handleToggleUserStatus}
                   >
-                    {deactivating ? 'Deactivating...' : 
-                    selectedUser.status === 'Inactive' ? 'Account Inactive' : 'Deactivate Account'}
+                    {deactivating
+                      ? selectedUser.status === 'Active'
+                        ? 'Deactivating...'
+                        : 'Reactivating...'
+                      : selectedUser.status === 'Active'
+                        ? 'Deactivate Account'
+                        : 'Reactivate Account'}
                   </button>
                 </div>
               </div>
