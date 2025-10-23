@@ -1,6 +1,5 @@
 from django.db.models.signals import post_migrate
 from django.dispatch import receiver
-from django.conf import settings
 from .models import User, Admin, UserStatus
 
 ### THIS CODE RUNS AFTER ALL MIGRATIONS HAVE SUCCESSFULLY RUN IN `python manage.py migrate` ###

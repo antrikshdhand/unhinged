@@ -43,11 +43,10 @@ const AdminUserDashboard = () => {
     }
 
     const newStatus = selectedUser.status === "Active" ? "Inactive" : "Active";
-    const moderatorId = localStorage.getItem("admin_id");
 
     try {
       setDeactivating(true);
-      await adminApi.setUserStatus(selectedUser.id, moderatorId, newStatus, reason.trim());
+      await adminApi.setUserStatus(selectedUser.id, newStatus, reason.trim());
 
       setUsers(users.map(user =>
         user.id === selectedUser.id ? { ...user, status: newStatus } : user

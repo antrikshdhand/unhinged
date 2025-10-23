@@ -1,21 +1,36 @@
 import { API_BASE_URL } from './api';
 
+const getAccessToken = () => {
+  return localStorage.getItem('access_token');
+};
+
+const getAuthHeaders = () => {
+  const token = getAccessToken();
+  const headers = {
+    'Content-Type': 'application/json',
+  };
+  
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  
+  return headers;
+};
+
 export const adminApi = {
   async getUsers() {
     try {
       const response = await fetch(`${API_BASE_URL}/api/admin/users/`, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: getAuthHeaders(),
       });
-
+      
       const responseText = await response.text();
-
+      
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
       }
-
+      
       return JSON.parse(responseText);
     } catch (error) {
       console.error('API Error:', error);
@@ -23,28 +38,26 @@ export const adminApi = {
     }
   },
 
-  async setUserStatus(userId, moderatorId, status, reason) {
+  async setUserStatus(userId, status, reason) {
+    // Note: moderatorId is no longer needed - it's extracted from the JWT token
     try {
-      const response = await fetch(`${API_BASE_URL}/api/admin/users/set_status/`, {
+      const response = await fetch(`${API_BASE_URL}/api/admin/users/status/`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           user_id: userId,
-          moderator_id: moderatorId,
           status,
           reason
         }),
       });
-
+      
       const responseText = await response.text();
       console.log('Set user status response:', responseText);
-
+      
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
       }
-
+      
       return JSON.parse(responseText);
     } catch (error) {
       console.error('SetUserStatus API Error:', error);
@@ -56,17 +69,15 @@ export const adminApi = {
     try {
       const response = await fetch(`${API_BASE_URL}/api/admin/reports/`, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: getAuthHeaders(),
       });
-
+      
       const responseText = await response.text();
-
+      
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
       }
-
+      
       return JSON.parse(responseText);
     } catch (error) {
       console.error('Reports API Error:', error);
@@ -76,24 +87,26 @@ export const adminApi = {
 
   async updateReportStatus(reportId, caseStatus) {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/admin/reports/update_status/`, {
+      const response = await fetch(`${API_BASE_URL}/api/admin/reports/status/`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ report_id: reportId, case_status: caseStatus }),
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ 
+          report_id: reportId, 
+          case_status: caseStatus 
+        }),
       });
-
+      
       const responseText = await response.text();
       console.log('Update report status response:', responseText);
-
+      
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
       }
-
+      
       return JSON.parse(responseText);
     } catch (error) {
       console.error('UpdateReportStatus API Error:', error);
       throw error;
     }
   }
-
 };
