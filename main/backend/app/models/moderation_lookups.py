@@ -3,7 +3,7 @@ import uuid
 
 class ModerationActions(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    action = models.CharField(max_length=40, unique=True) # deactivate, reactivate, etc.
+    action = models.CharField(max_length=40, unique=True) # deactivate, reactivate
 
     def __str__(self):
         return self.action

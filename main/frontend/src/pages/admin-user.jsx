@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { adminApi } from "../lib/api";
+import { adminApi } from "../lib/adminController";
 import "../styles/styles.css";
 
 const AdminUserDashboard = () => {
@@ -30,39 +30,33 @@ const AdminUserDashboard = () => {
   };
 
   // Filter users based on search term
-  const filteredUsers = users.filter(user => 
+  const filteredUsers = users.filter(user =>
     user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     user.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleDeactivateUser = async () => {
+  const handleToggleUserStatus = async () => {
     if (!selectedUser) return;
-    
     if (!reason.trim()) {
-      alert('Please provide a reason for deactivation');
+      alert('Please provide a reason for this action.');
       return;
     }
-    
+
+    const newStatus = selectedUser.status === "Active" ? "Inactive" : "Active";
+    const moderatorId = localStorage.getItem("admin_id");
+
     try {
       setDeactivating(true);
-      console.log(localStorage.getItem("admin_id"));
-      await adminApi.deactivateUser(selectedUser.id, localStorage.getItem("admin_id"), reason.trim());
-      
-      // Update the user in the local state
-      setUsers(users.map(user => 
-        user.id === selectedUser.id 
-          ? { ...user, status: 'Inactive' }
-          : user
+      await adminApi.setUserStatus(selectedUser.id, moderatorId, newStatus, reason.trim());
+
+      setUsers(users.map(user =>
+        user.id === selectedUser.id ? { ...user, status: newStatus } : user
       ));
-      
-      // Update selected user
-      setSelectedUser({ ...selectedUser, status: 'Inactive' });
+      setSelectedUser({ ...selectedUser, status: newStatus });
       setReason('');
-      
-      alert('User account has been deactivated successfully and logged to moderation records');
+      alert(`User has been set to ${newStatus}.`);
     } catch (err) {
-      console.error('Deactivation error:', err);
-      alert('Failed to deactivate user: ' + err.message);
+      alert('Failed to update user: ' + err.message);
     } finally {
       setDeactivating(false);
     }
@@ -104,7 +98,12 @@ const AdminUserDashboard = () => {
             Reports
           </NavLink>
 
-          <button className="btn btn--outline w-full mt-auto">Logout</button>
+          <NavLink 
+            to="/logout" 
+            className="btn btn--outline"
+          >
+            Logout
+          </NavLink>
         </nav>
       </aside>
       <div className="flex flex-1 flex-col md:flex-row gap-6 px-6">
@@ -141,11 +140,10 @@ const AdminUserDashboard = () => {
                   filteredUsers.map((user) => (
                     <tr
                       key={user.id}
-                      className={`cursor-pointer ${
-                        selectedUser?.id === user.id
+                      className={`cursor-pointer ${selectedUser?.id === user.id
                           ? "bg-cream"
                           : ""
-                      }`}
+                        }`}
                       onClick={() => setSelectedUser(user)}
                     >
                       <td>{user.id}</td>
@@ -155,11 +153,10 @@ const AdminUserDashboard = () => {
                       <td>{user.lastLogin}</td>
                       <td>
                         <span
-                          className={`chip ${
-                            user.status === "Active"
+                          className={`chip ${user.status === "Active"
                               ? "chip--ok"
                               : "chip--offline"
-                          }`}
+                            }`}
                         >
                           {user.status}
                         </span>
@@ -179,40 +176,92 @@ const AdminUserDashboard = () => {
 
             {/* User Details Panel */}
             {selectedUser && (
-              <div className="card mt-4">
-                <h4 className="font-semibold mb-2">{selectedUser.name}</h4>
-                <p className="text-gray-700">Email: {selectedUser.email}</p>
-                <p className="text-gray-700">First Name: {selectedUser.firstName}</p>
-                <p className="text-gray-700">Last Name: {selectedUser.lastName}</p>
-                <p className="text-gray-700">Joined: {selectedUser.joined}</p>
-                <p className="text-gray-700">Last Login: {selectedUser.lastLogin}</p>
-                {selectedUser.age && (
-                  <p className="text-gray-700">Age: {selectedUser.age}</p>
-                )}
-                <p className="text-gray-700">Staff: {selectedUser.isStaff ? "Yes" : "No"}</p>
-                <p className="text-gray-700">Superuser: {selectedUser.isSuperuser ? "Yes" : "No"}</p>
-                <p className="mt-2 text-muted text-sm">
-                  Reason for action *
-                </p>
-                <textarea 
-                  className="textarea mt-1"
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  placeholder="Enter reason for deactivation (required)..."
-                  disabled={selectedUser.status === 'Inactive'}
-                ></textarea>
+              <div className="card mt-4 p-6 rounded-xl shadow-sm bg-white border border-gray-200">
+                {/* Title */}
+                <h3 className="font-semibold mb-4 text-gray-900">
+                  User @{String(selectedUser.id).slice(0, 7)}
+                </h3>
+
+                {/* Top metadata bar */}
+                <div className="flex flex-wrap justify-between items-center bg-gray-100 rounded-xl px-6 py-3 mb-4 text-sm text-gray-800 shadow-sm">
+                  <p>
+                    <span className="font-medium">Name:</span>{" "}
+                    {selectedUser.name || `${selectedUser.firstName} ${selectedUser.lastName}`}
+                  </p>
+                  <p>
+                    <span className="font-medium">Email:</span>{" "}
+                    <a
+                      href={`mailto:${selectedUser.email}`}
+                      className="underline hover:text-blue-600"
+                    >
+                      {selectedUser.email}
+                    </a>
+                  </p>
+                  <p>
+                    <span className="font-medium">Status:</span>{" "}
+                    <span
+                      className={`chip ${selectedUser.status === "Active" ? "chip--ok" : "chip--offline"
+                        }`}
+                    >
+                      {selectedUser.status}
+                    </span>
+                  </p>
+                </div>
+
+                {/* General info section */}
+                <div className="mb-4 rounded-lg bg-white p-6 shadow-sm">
+                  <h3 className="mb-3 text-lg font-semibold text-gray-800">Profile Overview</h3>
+                  <div className="space-y-3 text-sm text-gray-700">
+                    <p>
+                      <span className="inline-block w-24 font-medium">Joined:</span> {selectedUser.joined}
+                    </p>
+                    <p>
+                      <span className="inline-block w-24 font-medium">Last Login:</span> {selectedUser.lastLogin}
+                    </p>
+                    <p>
+                      <span className="inline-block w-24 font-medium">Age:</span> {selectedUser.age}
+                    </p>
+                    <p>
+                      <span className="inline-block w-24 font-medium">Staff:</span> {selectedUser.isStaff ? "Yes" : "No"}
+                    </p>
+                    <p>
+                      <span className="inline-block w-24 font-medium">Superuser:</span> {selectedUser.isSuperuser ? "Yes" : "No"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Reason text area */}
                 <div className="mt-4">
-                  <button 
-                    className="btn btn--danger"
-                    onClick={handleDeactivateUser}
-                    disabled={deactivating || selectedUser.status === 'Inactive' || !reason.trim()}
+                  <h4 className="font-semibold text-gray-900 text-base leading-tight mb-1">
+                    Reason for action
+                  </h4>
+                  <textarea
+                    className="textarea mt-1 text-sm"
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    placeholder="Enter reason for this action..."
+                  ></textarea>
+                </div>
+
+                {/* Action button */}
+                <div className="mt-6 flex gap-3">
+                  <button
+                    className={`btn rounded-full px-4 py-2 font-semibold shadow-sm transition ${selectedUser.status === "Active" ? "btn--danger" : "btn--ok"
+                      }`}
+                    onClick={handleToggleUserStatus}
                   >
-                    {deactivating ? 'Deactivating...' : 
-                    selectedUser.status === 'Inactive' ? 'Account Inactive' : 'Deactivate Account'}
+                    {deactivating
+                      ? selectedUser.status === "Active"
+                        ? "Deactivating..."
+                        : "Reactivating..."
+                      : selectedUser.status === "Active"
+                        ? "Deactivate Account"
+                        : "Reactivate Account"}
                   </button>
                 </div>
               </div>
             )}
+
           </div>
         </main>
       </div>

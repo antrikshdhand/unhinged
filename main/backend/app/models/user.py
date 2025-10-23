@@ -6,6 +6,7 @@ from django.contrib.auth.models import AbstractUser, PermissionsMixin
 from django.contrib import auth
 
 import uuid
+from datetime import date
 
 class UserManager(BaseUserManager):
     use_in_migrations = True
@@ -70,6 +71,16 @@ class User(auth.models.AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.email
+
+    def get_age(self):
+        """Return the user's age in years, based on their date of birth."""
+        today = date.today()
+        # Compute age, accounting for whether they've had their birthday yet this year
+        return (
+            today.year
+            - self.dob.year
+            - ((today.month, today.day) < (self.dob.month, self.dob.day))
+        )
 
 class UserStatus(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

@@ -21,6 +21,7 @@ def create_default_admin(sender, **kwargs):
             dob="1999-01-01",
             status=status,
             phone="0000000000",
+            is_active=True
         )
         Admin.objects.create(user=user)
 

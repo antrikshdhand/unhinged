@@ -1,6 +1,7 @@
 # app/management/commands/seed.py
 from django.core.management.base import BaseCommand
 from django.utils import timezone
+import datetime
 from faker import Faker
 from typing import List
 import random
@@ -9,8 +10,11 @@ import string
 from app.models import (
     User, UserStatus, UserDetails, Gender, Sexuality, Ethnicity, DatingIntentions,
     WAM, DegreeLevel, Faculty, University, Religion,
-    Prompt, PromptResponse, ProfilePhoto
+    Prompt, PromptResponse, ProfilePhoto, Report, ReportReason, CaseStatus, Admin
 )
+
+
+# ------- HELPERS ------- #
 
 def rand_phone_au():
     # 10 digits, starting with 04
@@ -151,9 +155,12 @@ def answer_for_prompt(question: str, fake: Faker) -> str:
     # Fallback: concise, friendly sentence
     return truncate70(fake.sentence(nb_words=12))
 
+# ------- ACTUALLY RUN THE SEEDING ------- #
+
 class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--count", type=int, default=25, help="How many users to create")
+        parser.add_argument("--reports", type=int, default=20, help="How many fake reports to create")
 
     def handle(self, *args, **opts):
         fake = Faker()
@@ -235,4 +242,35 @@ class Command(BaseCommand):
 
             created += 1
 
-        self.stdout.write(self.style.SUCCESS(f"Seeded {created} users, details, photos, and prompt responses"))
+        # -------- REPORTS -------- #
+        reasons = list(ReportReason.objects.all())
+        case_statuses = list(CaseStatus.objects.all())
+        admins = list(Admin.objects.all())
+        users = list(User.objects.all())
+
+        if not reasons or not case_statuses or len(users) < 2:
+            self.stdout.write(self.style.WARNING("Not enough data to create reports."))
+        else:
+            created_reports = 0
+            for _ in range(opts["reports"]):
+                reporter, reported = random.sample(users, 2)  # ensure different users
+                reason = random.choice(reasons)
+                case_status = CaseStatus.objects.get(status = "Reported")
+                admin = random.choice(admins) if admins and random.random() < 0.7 else None
+
+                Report.objects.create(
+                    reporter=reporter,
+                    reported=reported,
+                    reason=reason,
+                    description=fake.sentence(nb_words=10),
+                    case_status=case_status,
+                    admin=admin,
+                    created_at=fake.date_time_between(start_date="-30d", end_date="now", tzinfo=datetime.timezone.utc)
+                )
+
+                created_reports += 1
+
+
+        # ----------------------------------------------------------
+
+        self.stdout.write(self.style.SUCCESS(f"Seeded {created} users, details, photos, prompts, and reports responses"))

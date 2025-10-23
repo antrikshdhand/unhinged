@@ -20,6 +20,7 @@ export async function login(email, password) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ email, password }),
+      credentials: 'include'
     });
 
     if (!loginResponse.ok) {
