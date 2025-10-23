@@ -87,7 +87,7 @@ def answer_for_prompt(question: str, fake: Faker) -> str:
         return truncate70(random.choice([
             "Coriander is elite", "Milk first in tea is chaos", "Tabs > spaces"
         ]))
-    if "don’t know" in q or "don't know" in q:
+    if "don't know" in q or "don't know" in q:
         return truncate70(random.choice([
             "I can juggle three apples", "I grew up on a farm", "I play the theremin"
         ]))
@@ -99,7 +99,7 @@ def answer_for_prompt(question: str, fake: Faker) -> str:
         return truncate70(random.choice([
             "I alphabetise my spice rack", "200+ day Duolingo streak"
         ]))
-    if "we’ll get along" in q or "we'll get along" in q:
+    if "we'll get along" in q or "we'll get along" in q:
         return truncate70(random.choice([
             "If you laugh at dad jokes", "If you quote Brooklyn 99"
         ]))
@@ -109,9 +109,9 @@ def answer_for_prompt(question: str, fake: Faker) -> str:
         return truncate70(random.choice([
             "Walks + bakery stop", "Send me dog pics", "Ask curious questions"
         ]))
-    if "i’ll fall for you" in q or "i'll fall for you" in q:
+    if "i'll fall for you" in q or "i'll fall for you" in q:
         return truncate70(random.choice([
-            "If you bring me snacks", "If you love bad puns", "If you’re kind to waiters"
+            "If you bring me snacks", "If you love bad puns", "If you're kind to waiters"
         ]))
     if "first date" in q:
         return truncate70(random.choice([
@@ -139,7 +139,7 @@ def answer_for_prompt(question: str, fake: Faker) -> str:
         return truncate70(random.choice([
             "Scooted across campus in the rain", "3 clubs in one night"
         ]))
-    if "bet you can’t" in q:
+    if "bet you can't" in q:
         return truncate70(random.choice([
             "Beat me at Mario Kart", "Out-meme me", "Guess my degree in 3 tries"
         ]))

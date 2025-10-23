@@ -3,6 +3,7 @@ from django.db import models
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
+
 class Prompt(models.Model):
     """Prompt templates the product team curates (users respond to these)."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -11,13 +12,14 @@ class Prompt(models.Model):
 
     def __str__(self):
         return self.question
+
 class PromptResponse(models.Model):
     """
     Exactly 3 answers per user enforced via:
       - slot in {1,2,3}
       - UNIQUE(user, slot)  => at most 3
       - UNIQUE(user, prompt) to avoid duplicate answers to same prompt
-    (The “exactly” part is enforced in app logic when ‘publishing’ a profile.)
+    (The “exactly” part is enforced in app logic when 'publishing' a profile.)
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
@@ -39,13 +41,14 @@ class PromptResponse(models.Model):
 
     def __str__(self):
         return f"{self.user} • {self.prompt} • slot {self.slot}"
+
 class ProfilePhoto(models.Model):
     """
     Each user has exactly six photo slots (1 to 6).
 
     - Uses URL-based storage (for S3 in AWS)
     - `storage_key` can hold a file key/path if using cloud storage (optional)
-    - Enforces unique (user, slot) and slot range 1–6
+    - Enforces unique (user, slot) and slot range 1-6
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
@@ -56,7 +59,7 @@ class ProfilePhoto(models.Model):
     )
     slot = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(6)],
-        help_text="Position in profile grid (1–6)",
+        help_text="Position in profile grid (1-6)",
     )
     storage_key = models.TextField(
         blank=True,
