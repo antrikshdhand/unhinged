@@ -4,8 +4,8 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
-from .models.user import User
-from .models.admin import ModerationLog  # Adjust import path as needed
+from .models.user import User 
+from .models.admin import ModerationLog, Admin
 import json
 
 def home(request):
@@ -72,7 +72,7 @@ def admin_deactivate_user(request):
         user = User.objects.get(id=user_id)
         
         # Get the moderator (admin user)
-        moderator = User.objects.get(id=moderator_id)
+        moderator = Admin.objects.get(id=moderator_id)
         
         # Deactivate the user
         user.is_active = False

@@ -24,8 +24,6 @@ def create_default_admin(sender, **kwargs):
         )
         Admin.objects.create(user=user)
 
-        Admin.objects.create(user=user)
-
         print("Default admin created: admin@example.com with password 'VERYSTRONGPW'")
     else:
         print("Default admin already exists.")

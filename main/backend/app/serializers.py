@@ -18,6 +18,12 @@ class CustomUserCreateSerializer(BaseUserCreateSerializer):
 
 # For getting a user
 class CustomUserSerializer(BaseUserSerializer):
+    admin_id = serializers.SerializerMethodField()
+
+    def get_admin_id(self, obj):
+        admin_profile = getattr(obj, "admin_profile", None)
+        return str(admin_profile.id) if admin_profile else None
+
     class Meta(BaseUserSerializer.Meta):
         model = User
         fields = (
@@ -30,5 +36,6 @@ class CustomUserSerializer(BaseUserSerializer):
             "is_superuser",
             "is_staff",
             "is_active",
-            "status", 
+            "status",
+            "admin_id",
         )
