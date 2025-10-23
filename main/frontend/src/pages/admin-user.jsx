@@ -12,10 +12,6 @@ const AdminUserDashboard = () => {
   const [reason, setReason] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
 
-  // For demo purposes, we'll use a hardcoded admin ID
-  // In a real app, you'd get this from authentication context
-  const CURRENT_ADMIN_ID = 1; // Replace with actual admin user ID
-
   useEffect(() => {
     fetchUsers();
   }, []);
@@ -49,7 +45,8 @@ const AdminUserDashboard = () => {
     
     try {
       setDeactivating(true);
-      await adminApi.deactivateUser(selectedUser.id, CURRENT_ADMIN_ID, reason.trim());
+      console.log(localStorage.getItem("admin_id"));
+      await adminApi.deactivateUser(selectedUser.id, localStorage.getItem("admin_id"), reason.trim());
       
       // Update the user in the local state
       setUsers(users.map(user => 

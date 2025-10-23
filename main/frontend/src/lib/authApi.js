@@ -42,6 +42,7 @@ export async function login(email, password) {
     }
 
     const userData = await userResponse.json();
+    console.log(userData);
 
     // Step 3: Store tokens in localStorage
     localStorage.setItem('access_token', tokens.access);
