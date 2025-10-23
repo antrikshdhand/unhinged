@@ -51,5 +51,5 @@ urlpatterns = [
     path('api/admin/users/', admin_users_list, name='admin_users_list'),
     path('api/admin/users/deactivate/', admin_deactivate_user, name='admin_deactivate_user'),
     path('api/admin/reports/', admin_reports_list, name='admin_reports_list'),
-    path('api/admin/report_reasons/', admin_report_reasons_list, name='admin_reports_list'),
+    path('api/admin/report_reasons/', admin_report_reasons_list, name='admin_report_reasons_list'),
 ]

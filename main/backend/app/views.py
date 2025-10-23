@@ -1,18 +1,18 @@
 from django.shortcuts import render
-from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
+
 from .models.user import User 
 from .models.admin import ModerationLog, Admin
+from .models.moderation_lookups import ModerationActions
 import json
 
 def home(request):
     return render(request, "app/home.html")
 
 @csrf_exempt
-@staff_member_required
 @require_http_methods(["GET"])
 def admin_users_list(request):
     """API endpoint to get all users for admin dashboard"""
@@ -49,12 +49,12 @@ def admin_users_list(request):
         return JsonResponse({'error': str(e)}, status=500)
 
 @csrf_exempt
-@staff_member_required
 @require_http_methods(["POST"])
 def admin_deactivate_user(request):
     """API endpoint to deactivate a user account and create moderation log"""
     try:
         data = json.loads(request.body)
+        print(data)
         user_id = data.get('user_id')
         moderator_id = data.get('moderator_id')
         reason = data.get('reason', '')
@@ -73,6 +73,9 @@ def admin_deactivate_user(request):
         
         # Get the moderator (admin user)
         moderator = Admin.objects.get(id=moderator_id)
+
+        # Get deactivate
+        action = ModerationActions.objects.get(action='deactivate')
         
         # Deactivate the user
         user.is_active = False
@@ -80,11 +83,10 @@ def admin_deactivate_user(request):
         
         # Create moderation log entry
         moderation_log = ModerationLog.objects.create(
-            user_id=user_id,
-            moderator_id=moderator_id,
-            action='user_deactivated',
-            reason=reason,
-            timestamp=timezone.now()
+            user_id=user.id,
+            moderator_id=moderator.id,
+            action=action,
+            reason=reason
         )
         
         response = JsonResponse({
@@ -105,7 +107,6 @@ def admin_deactivate_user(request):
         return JsonResponse({'error': str(e)}, status=500)
 
 @csrf_exempt
-@staff_member_required
 @require_http_methods(["GET"])
 def admin_reports_list(request):
     """API endpoint to get all reports for admin dashboard"""
@@ -147,7 +148,6 @@ def admin_reports_list(request):
         return JsonResponse({'error': str(e)}, status=500)
 
 @csrf_exempt
-@staff_member_required
 @require_http_methods(["GET"])
 def admin_report_reasons_list(request):
     """API endpoint to get all possible report reasons from lookup table"""

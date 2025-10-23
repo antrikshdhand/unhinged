@@ -38,5 +38,10 @@
   "app.Religion": {
     "field": "religion",
     "values": ["Atheist", "Christian", "Muslim", "Hindu", "Buddhist", "Jewish", "Other"]
+  },
+
+  "app.ModerationActions": {
+    "field": "action",
+    "values": ["deactivate", "reactivate"]
   }
 }

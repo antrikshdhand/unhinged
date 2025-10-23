@@ -45,7 +45,10 @@ const AdminUserDashboard = () => {
     
     try {
       setDeactivating(true);
+      
       console.log(localStorage.getItem("admin_id"));
+      console.log(selectedUser.id);
+
       await adminApi.deactivateUser(selectedUser.id, localStorage.getItem("admin_id"), reason.trim());
       
       // Update the user in the local state

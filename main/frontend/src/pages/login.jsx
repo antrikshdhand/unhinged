@@ -19,7 +19,10 @@ export default function Login() {
       
       // Check if user is a superuser/admin
       if (loginResponse.user && loginResponse.user.is_superuser) {
+        console.log(loginResponse);
+        console.log(loginResponse.user);
         localStorage.setItem("admin_id", loginResponse.user.admin_id);
+
         // Redirect to admin dashboard
         navigate("/admin/users");
       } else {
