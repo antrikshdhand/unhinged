@@ -1,5 +1,5 @@
 from django.urls import path
-from app.views import (
+from app.views.admin_api import (
     admin_users_list,
     admin_reports_list,
     admin_set_user_status,

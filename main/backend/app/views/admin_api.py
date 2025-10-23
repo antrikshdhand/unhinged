@@ -1,16 +1,13 @@
-from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 
-from .models.user import User 
-from .models.admin import ModerationLog, Admin, Report
-from .models.moderation_lookups import ModerationActions, CaseStatus
-import json
+from app.models.user import User 
+from app.models.admin import ModerationLog, Admin, Report
+from app.models.moderation_lookups import ModerationActions, CaseStatus
 
-def home(request):
-    return render(request, "app/home.html")
+import json
 
 @csrf_exempt
 @require_http_methods(["GET"])

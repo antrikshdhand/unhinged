@@ -1,5 +1,5 @@
 from django.urls import path, include
-from app.views_auth import (
+from app.views.auth import (
     CookieLogoutView,
     CookieTokenObtainPairView,
     CookieTokenRefreshView,

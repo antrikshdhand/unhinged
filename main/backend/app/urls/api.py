@@ -1,6 +1,7 @@
 from django.urls import path
-from app.views_api import Me
-from app.views import home
+
+from app.views.api import Me
+from app.views.base import home
 
 urlpatterns = [
     path("", home, name="home"),
