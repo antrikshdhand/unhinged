@@ -5,8 +5,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 
 from .models.user import User 
-from .models.admin import ModerationLog, Admin
-from .models.moderation_lookups import ModerationActions
+from .models.admin import ModerationLog, Admin, Report
+from .models.moderation_lookups import ModerationActions, CaseStatus
 import json
 
 def home(request):
@@ -109,63 +109,70 @@ def admin_set_user_status(request):
 def admin_reports_list(request):
     """API endpoint to get all reports for admin dashboard"""
     try:
-        from .models.admin import Report  
-        
-        reports = Report.objects.all().order_by('-created_at')
+        reports = Report.objects.select_related(
+            "reporter", "reported", "reason", "case_status"
+        ).order_by("-created_at")
+
         reports_data = []
-        
+
         for report in reports:
-            # Get reported user name
-            reported_user_name = f"{report.reported_user.first_name} {report.reported_user.last_name}".strip()
-            if not reported_user_name:
-                reported_user_name = report.reported_user.email
-                
-            # Get reporter name
-            reporter_name = f"{report.reporter.first_name} {report.reporter.last_name}".strip()
-            if not reporter_name:
-                reporter_name = report.reporter.email
-            
+            # Reporter name (fallback to email)
+            reporter_name = f"{report.reporter.first_name} {report.reporter.last_name}".strip() or report.reporter.email
+
+            # Reported user name (fallback to email)
+            reported_name = f"{report.reported.first_name} {report.reported.last_name}".strip() or report.reported.email
+
             reports_data.append({
-                'id': report.id,
-                'date': report.created_at.strftime('%Y-%m-%d %H:%M'),
-                'reportedUser': reported_user_name,
-                'reportedBy': reporter_name,
-                'reason': report.reason.name if hasattr(report.reason, 'name') else str(report.reason),
-                'description': report.description or '',
-                'status': report.status.name if hasattr(report.status, 'name') else str(report.status),
-                'reportedUserId': report.reported_user.id,
-                'reporterId': report.reporter.id,
+                "id": str(report.id),
+                "date": report.created_at.strftime("%Y-%m-%d %H:%M"),
+                "reportedUser": reported_name,
+                "reportedBy": reporter_name,
+                "reason": report.reason.reason,  # e.g., "fake user"
+                "description": report.description or "",
+                "status": report.case_status.status,  # e.g., "under review"
+                "reportedUserId": str(report.reported.id),
+                "reporterId": str(report.reporter.id),
             })
-        
-        response = JsonResponse({'reports': reports_data})
-        response['Access-Control-Allow-Origin'] = '*'
-        response['Access-Control-Allow-Methods'] = 'GET'
-        response['Access-Control-Allow-Headers'] = 'Content-Type'
-        return response
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
 
-@csrf_exempt
-@require_http_methods(["GET"])
-def admin_report_reasons_list(request):
-    """API endpoint to get all possible report reasons from lookup table"""
-    try:
-        from .models.admin import ReportReason
-
-        reasons = ReportReason.objects.all().order_by("reason")
-        data = [
-            {
-                "id": reason.id,
-                "reason": reason.reason,
-            }
-            for reason in reasons
-        ]
-
-        response = JsonResponse({"report_reasons": data})
+        response = JsonResponse({"reports": reports_data})
         response["Access-Control-Allow-Origin"] = "*"
         response["Access-Control-Allow-Methods"] = "GET"
         response["Access-Control-Allow-Headers"] = "Content-Type"
         return response
 
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def admin_update_report_status(request):
+    """API endpoint to update a report's case status and mark as resolved"""
+    try:
+        data = json.loads(request.body)
+        print(data)
+        report_id = data.get("report_id")
+        new_status = data.get("case_status")  # e.g. "Dismissed", "User deactivated"
+
+        if not report_id or not new_status:
+            return JsonResponse({"error": "report_id and case_status are required"}, status=400)
+
+        report = Report.objects.get(id=report_id)
+        case_status = CaseStatus.objects.get(status=new_status)
+
+        report.case_status = case_status
+        report.resolved_at = timezone.now()
+        report.save()
+
+        return JsonResponse({
+            "success": True,
+            "message": f"Report {report_id} updated to {new_status}",
+            "report_id": str(report.id),
+            "new_status": case_status.status
+        })
+
+    except Report.DoesNotExist:
+        return JsonResponse({"error": "Report not found"}, status=404)
+    except CaseStatus.DoesNotExist:
+        return JsonResponse({"error": "Invalid case status"}, status=400)
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)

@@ -26,6 +26,50 @@ const AdminReportDashboard = () => {
     }
   };
 
+  const handleDismissReport = async (reportId) => {
+    try {
+      await adminApi.updateReportStatus(reportId, "Dismissed");
+      alert("Report dismissed successfully.");
+      await fetchReports(); // refresh the list
+    } catch (err) {
+      alert("Failed to dismiss report: " + err.message);
+    }
+  };
+
+  const handleDeactivateAccount = async (report) => {
+    try {
+      const moderatorId = localStorage.getItem("admin_id");
+
+      // Step 1: deactivate the reported user
+      await adminApi.setUserStatus(
+        report.reportedUserId,
+        moderatorId,
+        "Inactive",
+        "User deactivated due to report"
+      );
+
+      // Step 2: mark the report as resolved / user deactivated
+      await adminApi.updateReportStatus(report.id, "User deactivated");
+
+      alert("User has been deactivated and report closed.");
+      await fetchReports(); // refresh the list
+    } catch (err) {
+      alert("Failed to deactivate user: " + err.message);
+    }
+  };
+
+  const getChipClass = (status) => {
+    switch (status) {
+      case "Dismissed":
+        return "chip--ok";          // green
+      case "User deactivated":
+        return "chip--offline";     // red
+      case "Reported":
+      default:
+        return "chip--muted";       // grey
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
@@ -44,27 +88,31 @@ const AdminReportDashboard = () => {
 
   return (
     <div className="flex">
-          {/* Sidebar */}
-          <aside className="card w-40 bg-white rounded-2xl shadow-md p-6 flex flex-col gap-4 h-fit">
-            <h2 className="text-ink-800 font-semibold mb-4">UnHinged Admin</h2>
-            <nav className="flex flex-col gap-3">
-              <NavLink
-                to="/admin/users"
-                className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"} w-full`}
-              >
-                Users
-              </NavLink>
-    
-              <NavLink
-                to="/admin/reports"
-                className={({ isActive }) => `btn ${isActive ? "bg-accent" : "btn--outline"} w-full`}
-              >
-                Reports
-              </NavLink>
-    
-              <button className="btn btn--outline w-full mt-auto">Logout</button>
-            </nav>
-          </aside>
+      {/* Sidebar */}
+      <aside className="card w-40 bg-white rounded-2xl shadow-md p-6 flex flex-col gap-4 h-fit">
+        <h2 className="text-ink-800 font-semibold mb-4">UnHinged Admin</h2>
+        <nav className="flex flex-col gap-3">
+          <NavLink
+            to="/admin/users"
+            className={({ isActive }) =>
+              `btn ${isActive ? "bg-accent" : "btn--outline"} w-full`
+            }
+          >
+            Users
+          </NavLink>
+
+          <NavLink
+            to="/admin/reports"
+            className={({ isActive }) =>
+              `btn ${isActive ? "bg-accent" : "btn--outline"} w-full`
+            }
+          >
+            Reports
+          </NavLink>
+
+          <button className="btn btn--outline w-full mt-auto">Logout</button>
+        </nav>
+      </aside>
 
       {/* Main Content */}
       <main className="flex-1 px-6">
@@ -72,11 +120,7 @@ const AdminReportDashboard = () => {
           {/* Search bar */}
           <div className="flex justify-between items-center mb-4 gap-6">
             <h3 className="text-ink-800 font-semibold">Reports</h3>
-            <input
-              type="text"
-              placeholder="Search"
-              className="input w-60"
-            />
+            <input type="text" placeholder="Search" className="input w-60" />
           </div>
 
           {/* Table */}
@@ -97,9 +141,7 @@ const AdminReportDashboard = () => {
                 <tr
                   key={report.id}
                   className={`cursor-pointer ${
-                    selectedReport?.id === report.id
-                      ? "bg-cream"
-                      : ""
+                    selectedReport?.id === report.id ? "bg-cream" : ""
                   }`}
                   onClick={() => setSelectedReport(report)}
                 >
@@ -109,13 +151,7 @@ const AdminReportDashboard = () => {
                   <td>{report.reportedBy}</td>
                   <td>{report.reason}</td>
                   <td>
-                    <span
-                      className={`chip ${
-                        report.status === "Active"
-                          ? "chip--ok"
-                          : "chip--offline"
-                      }`}
-                    >
+                    <span className={`chip ${getChipClass(report.status)}`}>
                       {report.status}
                     </span>
                   </td>
@@ -127,20 +163,66 @@ const AdminReportDashboard = () => {
 
           {/* Report Details Panel */}
           {selectedReport && (
-            <div className="card mt-4">
-              <h4 className="font-semibold mb-2">Report #{selectedReport.id}</h4>
-              <p className="text-gray-700">Reported User: {selectedReport.reportedUser}</p>
-              <p className="text-gray-700">Reported By: {selectedReport.reportedBy}</p>
-              <p className="text-gray-700">Reason: {selectedReport.reason}</p>
-              <p className="text-gray-700">Description: {selectedReport.description}</p>
-              <p className="text-gray-700">Date: {selectedReport.date}</p>
-              <p className="text-gray-700">Status: {selectedReport.status}</p>
-              <p className="mt-2 text-muted text-sm">
-                Reason for action
-              </p>
-              <textarea className="textarea mt-1"></textarea>
-              <div className="mt-4">
-                <button className="btn btn--danger">Deactivate Account</button>
+            <div className="card mt-4 p-6 rounded-xl shadow-sm bg-white border border-gray-200">
+              <h3 className="font-semibold mb-4 text-gray-900">
+                Report @{String(selectedReport.id).slice(0, 7)}
+              </h3>
+
+              {/* Top metadata bar */}
+              <div className="flex flex-wrap justify-between items-center bg-gray-100 rounded-lg px-6 py-3 mb-4 text-sm text-gray-800 shadow-sm">
+                <p>
+                  <span className="font-medium">Reported User:</span>{" "}
+                  <a
+                    href={`/admin/users/${selectedReport.reportedUserId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline hover:text-blue-600"
+                  >
+                    {selectedReport.reportedUser}
+                  </a>
+                </p>
+                <p>
+                  <span className="font-medium">Reported By:</span>{" "}
+                  <a
+                    href={`/admin/users/${selectedReport.reporterId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline hover:text-blue-600"
+                  >
+                    {selectedReport.reportedBy}
+                  </a>
+                </p>
+                <p>
+                  <span className="font-medium">Reason:</span>{" "}
+                  {selectedReport.reason}
+                </p>
+              </div>
+
+              {/* Description */}
+              <div className="mb-4 space-y-0.5">
+                <h4 className="font-semibold text-gray-900 text-base leading-tight mt-0 mb-1">
+                  Additional description provided by reporter
+                </h4>
+                <p className="italic text-gray-700 text-sm leading-snug">
+                  {selectedReport.description ||
+                    "No additional description provided."}
+                </p>
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex gap-3 mt-8">
+                <button
+                  className="btn rounded-full px-4 py-2 font-medium shadow-sm transition"
+                  onClick={() => handleDismissReport(selectedReport.id)}
+                >
+                  Dismiss Report
+                </button>
+                <button
+                  className="btn rounded-full px-4 py-2 font-semibold shadow-sm transition"
+                  onClick={() => handleDeactivateAccount(selectedReport)}
+                >
+                  Deactivate Account
+                </button>
               </div>
             </div>
           )}

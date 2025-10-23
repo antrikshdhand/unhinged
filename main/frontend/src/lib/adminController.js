@@ -76,17 +76,16 @@ export const adminApi = {
     }
   },
 
-  async getReportReasons() {
+  async updateReportStatus(reportId, caseStatus) {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/admin/report_reasons/`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+      const response = await fetch(`${API_BASE_URL}/api/admin/reports/update_status/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ report_id: reportId, case_status: caseStatus }),
       });
 
       const responseText = await response.text();
-      console.log('Reports response:', responseText);
+      console.log('Update report status response:', responseText);
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
@@ -94,9 +93,9 @@ export const adminApi = {
 
       return JSON.parse(responseText);
     } catch (error) {
-      console.error('Reports API Error:', error);
+      console.error('UpdateReportStatus API Error:', error);
       throw error;
     }
-  },
+  }
 
 };

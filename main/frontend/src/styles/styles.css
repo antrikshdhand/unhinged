@@ -281,6 +281,8 @@ body {
 
 /* Background color utilities */
 .bg-gray-50 { background-color: #f9fafb; }
+.bg-gray-100 { background-color: #f3f4f6; }
+.bg-gray-200 { background: #e5e7eb; }
 
 /* Extra utilities for converted pages */
 .min-h-screen { min-height: 100vh; }
@@ -301,4 +303,8 @@ body {
 .font-semibold { font-weight: 600; }
 .font-bold { font-weight: 700; }
 .max-w-xs { max-width: 20rem; }
-.bg-gray-200 { background: #e5e7eb; }
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: 600;
+}
