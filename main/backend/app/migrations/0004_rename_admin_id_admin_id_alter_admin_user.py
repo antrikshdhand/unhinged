@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('app', '0004_alter_user_managers_user_groups_user_is_staff_and_more'),
+        ('app', '0003_populate_prompts'),
     ]
 
     operations = [

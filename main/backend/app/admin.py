@@ -4,7 +4,7 @@ from django.contrib import admin
 from .models import Gender, Sexuality, Ethnicity, DatingIntentions, WAM, \
     DegreeLevel, Faculty, University, Religion, User, UserStatus, UserDetails, \
     ModerationActions, CaseStatus, ReportReason, Admin, BlockedUser, Report, \
-    ModerationLog
+    ModerationLog, Prompt, PromptResponse, ProfilePhoto
 
 admin.site.register(Gender)
 admin.site.register(Sexuality)
@@ -25,3 +25,6 @@ admin.site.register(Admin)
 admin.site.register(BlockedUser)
 admin.site.register(Report)
 admin.site.register(ModerationLog)
+admin.site.register(Prompt)
+admin.site.register(PromptResponse)
+admin.site.register(ProfilePhoto)
