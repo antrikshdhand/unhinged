@@ -16,7 +16,7 @@ export default function Navbar(){
             <Item to="/guest">Guest</Item>
             <Item to="/home">Home</Item>
             <Item to="/profile">Profile</Item>
-            <Item to="/chat">Chat</Item>
+            <Item to="/chats">Chat</Item>
             <Item to="/admin/users">Admin</Item>
             <Item to="/api">API</Item>
           </div>
