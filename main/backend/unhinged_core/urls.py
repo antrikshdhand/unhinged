@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from app import views
-from app.views_api import Me
+from app.views_api import Me, ChatListCreateView, MessageListCreateView, MessageRetrieveDestroyView
 from app.views_auth import CookieLogoutView, CookieTokenObtainPairView, CookieTokenRefreshView
 from django.shortcuts import redirect
 from app.views import home, admin_users_list, admin_deactivate_user, admin_reports_list
@@ -49,4 +49,8 @@ urlpatterns = [
     path('api/admin/users/', admin_users_list, name='admin_users_list'),
     path('api/admin/users/deactivate/', admin_deactivate_user, name='admin_deactivate_user'),
     path('api/admin/reports/', admin_reports_list, name='admin_reports_list'),
+
+    path('api/chats/', ChatListCreateView.as_view()),
+    path('api/chats/<uuid:chat_id>/messages/', MessageListCreateView.as_view()),
+    path('api/chats/<uuid:chat_id>/messages/<int:message_id>/', MessageRetrieveDestroyView.as_view()),
 ]
