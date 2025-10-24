@@ -79,10 +79,23 @@ python manage.py migrate
 ```
 
 2. Start server:
+in main/backend
 ```
 python manage.py runserver
 ```
+in another terminal in main/backed
+```
+daphne -b 0.0.0.0 -p 8000 unhinged_core.asgi:application
+```
 
+in another terminal in main/backed
+```
+redis-server
+```
+in another terminal in main/frontend
+```
+npm run dev -- --host 127.0.0.1
+```
 The project should be up and running. 
 
 To confirm that Django has successfully connected to the PostgreSQL database, you may run (in a separate terminal):
