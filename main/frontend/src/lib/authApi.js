@@ -1,5 +1,5 @@
 import api from './api';
-import { setToken, removeToken } from './auth';
+import { setToken, removeToken, getToken} from './auth';
 
 // payload must include: email, password, re_password, first_name, last_name, dob, phone
 export function register(payload) {
@@ -36,3 +36,14 @@ export function confirmResetPassword(uid, token, new_password) {
         re_new_password: new_password
     });
 }
+export async function bootAuth() {
+    if (getToken()) return true;
+    try {
+      const { data } = await api.post("/auth/jwt/refresh/", {});
+      if (data?.access) setToken(data.access);
+      return true;
+    } catch {
+      removeToken();
+      return false;
+    }
+  }

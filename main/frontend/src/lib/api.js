@@ -10,92 +10,86 @@ const api = axios.create({
 // Add interceptors here if needed
 api.defaults.xsrfCookieName = 'csrftoken';
 api.defaults.xsrfHeaderName = 'X-CSRFToken'
-
-// Attaching autherisation header if have access token
-api.interceptors.request.use(function(config) {
-  const token = getToken();
-  if (token) {
-    config.headers.Authorization = 'Bearer ' + token;
-  }
+// attach access
+api.interceptors.request.use((config) => {
+  const t = getToken();
+  if (t) config.headers.Authorization = 'Bearer ' + t;
   return config;
-})
+});
 
 let isRefreshing = false;
-let pendingRequests = [];
+let waiters = [];
+const subscribe = (cb) => waiters.push(cb);
+const publish = (token) => { waiters.forEach(cb => cb(token)); waiters = []; };
 
-function subscribe(callback) {
-  pendingRequests.push(callback);
-}
+const AUTH_BLOCKLIST = [
+  '/auth/jwt/create/',
+  '/auth/jwt/refresh/',
+  '/auth/users/',
+  '/auth/users/activation/',
+  '/auth/users/resend_activation/',
+  '/auth/users/reset_password/',
+  '/auth/users/reset_password_confirm/',
+];
+const isAuthRoute = (url) => AUTH_BLOCKLIST.some(p => url?.includes(p));
 
-function publish(newToken) {
-  for(let i = 0; i < pendingRequests.length; i++) {
-    try {
-      pendingRequests[i](newToken);
-    } catch (e) {}
-  }
-  pendingRequests = []
-}
-
-// Response intercept to auto-refresh on 401
 api.interceptors.response.use(
-  function success(response) {
-    return response;
-  },
-  function failure(error) {
-    let config = error && error.config;
-    let response = error && error.response;
+  (res) => res,
+  async (error) => {
+    const config = error?.config;
+    const resp = error?.response;
 
-    let isAuthRoute = config && config.url && config.url.indexOf('/auth/jwt') !== -1;
-    if(!response || response.status !==401 || (config && config._retry) || isAuthRoute) {
+    // ignore non-401s, already retried, or auth routes
+    if (!resp || resp.status !== 401 || config?._retry || isAuthRoute(config?.url)) {
       return Promise.reject(error);
     }
 
+    // only refresh if we HAD an access token (i.e., session existed)
+    if (!getToken()) {
+      return Promise.reject(error);
+    }
+
+    // queue behind an in-flight refresh
     if (isRefreshing) {
-      return new Promise(function (resolve, reject) {
-        subscribe(function(token) {
-          if (token) {
-            config.headers.Authorization = 'Bearer ' +token;
-            config._retry = true;
-            resolve(api(config));
-          } else {
-            reject(error);
-          }
+      return new Promise((resolve, reject) => {
+        subscribe((newAccess) => {
+          if (!newAccess) return reject(error);
+          config.headers.Authorization = 'Bearer ' + newAccess;
+          config._retry = true;
+          resolve(api(config));
         });
       });
     }
 
+    // start refresh
     config._retry = true;
     isRefreshing = true;
 
-    return api.post('/auth/jwt/refresh/', {})
-    .then(function(r) {
-      let newAccess = r && r.data && r.data.access;
-      if(!newAccess) {
-        throw new Error('No access token in refresh response');
-      }
+    try {
+      const r = await api.post('/auth/jwt/refresh/', {}); // cookie-based
+      const newAccess = r?.data?.access;
+      if (!newAccess) throw new Error('No access token in refresh response');
+
       setToken(newAccess);
       isRefreshing = false;
       publish(newAccess);
 
       config.headers.Authorization = 'Bearer ' + newAccess;
       return api(config);
-    })
-    .catch(function(e) {
+    } catch (e) {
       isRefreshing = false;
       publish(null);
       removeToken();
       return Promise.reject(e);
-    });
+    }
   }
-
 );
-
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = 'http://127.0.0.1:8000/api';
 
 export const adminApi = {
   async getUsers() {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/admin/users/`, {
+      const response = await fetch(`${API_BASE_URL}/admin/users/`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -118,7 +112,7 @@ export const adminApi = {
 
   async deactivateUser(userId, moderatorId, reason) {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/admin/users/deactivate/`, {
+      const response = await fetch(`${API_BASE_URL}/admin/users/deactivate/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -146,7 +140,7 @@ export const adminApi = {
 
   async getReports() {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/admin/reports/`, {
+      const response = await fetch(`${API_BASE_URL}/admin/reports/`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

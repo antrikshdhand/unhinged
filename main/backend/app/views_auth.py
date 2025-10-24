@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 
 def set_refresh_cookie(response, token):
     max_age = int(settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds())
@@ -64,16 +65,21 @@ class CookieTokenRefreshView(TokenRefreshView):
             data["refresh"] = cookie_val
 
         serializer = self.get_serializer(data=data)
-        serializer.is_valid(raise_exception=True)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except (TokenError, InvalidToken):
+            response = Response({"detail": "Invalid or blacklisted refresh"}, status=status.HTTP_401_UNAUTHORIZED)
+            delete_refresh_cookie(response)
+            return response
 
         access = serializer.validated_data["access"]
         new_refresh = serializer.validated_data.get("refresh")
 
-        response = Response({"access":access}, status=status.HTTP_200_OK)
+        response = Response({"access": access}, status=status.HTTP_200_OK)
         if new_refresh:
             set_refresh_cookie(response, new_refresh)
         return response
-    
+
 class CookieLogoutView(APIView):
     '''
     blacklist current refresh token and delete the cookie
