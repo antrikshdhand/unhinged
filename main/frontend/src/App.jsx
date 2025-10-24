@@ -1,5 +1,7 @@
 // src/App.jsx
 import { Routes, Route, Navigate } from "react-router-dom";
+import { bootAuth } from "./lib/authApi.js";
+import { useEffect, useState } from "react";
 
 import Navbar from "./components/Navbar.jsx";
 import Toast from "./components/Toast.jsx";
@@ -7,7 +9,9 @@ import Toast from "./components/Toast.jsx";
 import Landing from "./pages/landing.jsx";
 // import Home from "./pages/home.jsx";
 // import UserProfile from "./pages/user_profile.jsx";
-// import Chat from "./pages/chat.jsx";
+import Chats from "./pages/chats.jsx";
+import ChatRoom from "./pages/chat-room.jsx";
+
 import AdminReportDashboard from "./pages/admin-reports.jsx";
 import AdminUserDashboard from "./pages/admin-user.jsx";
 // import Guest from "./pages/guest.jsx";
@@ -20,6 +24,17 @@ import ForgotPassword from "./pages/forgotPassword.jsx";
 import ResetPassword from "./pages/resetPassword.jsx";
 
 export default function App() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      await bootAuth();     // will set the access token if the refresh cookie exists
+      setReady(true);
+    })();
+  }, []);
+
+  if (!ready) return null;   // or a small loader
+
   return (
     <>
       <Navbar />
@@ -33,7 +48,8 @@ export default function App() {
           <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
           {/* <Route path="/home" element={<Home />} /> */}
           {/* <Route path="/profile" element={<UserProfile />} /> */}
-          {/* <Route path="/chat" element={<Chat />} /> */}
+          <Route path="/chats" element={<Chats />} />
+          <Route path="/chats/:chatId" element={<ChatRoom />} />
           <Route path="/admin/users" element={<AdminUserDashboard />} />
           <Route path="/admin/reports" element={<AdminReportDashboard />} />
           {/* <Route path="/guest" element={<Guest />} /> */}
