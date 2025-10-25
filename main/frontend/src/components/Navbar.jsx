@@ -13,12 +13,12 @@ export default function Navbar(){
         <div className="container" style={{display:"flex", gap:12, alignItems:"center"}}>
           <div style={{fontWeight:700}}>UnHinged</div>
           <div style={{marginLeft:"auto"}}>
-            <Item to="/guest">Guest</Item>
             <Item to="/home">Home</Item>
             <Item to="/profile">Profile</Item>
             <Item to="/chat">Chat</Item>
             <Item to="/admin/users">Admin</Item>
             <Item to="/api">API</Item>
+            <Item to="/register">Sign Up</Item>
           </div>
         </div>
       </div>
