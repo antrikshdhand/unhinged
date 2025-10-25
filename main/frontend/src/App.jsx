@@ -5,8 +5,8 @@ import Navbar from "./components/Navbar.jsx";
 import Toast from "./components/Toast.jsx";
 
 import Landing from "./pages/landing.jsx";
-// import Home from "./pages/home.jsx";
-// import UserProfile from "./pages/user_profile.jsx";
+import Home from "./pages/home.jsx";
+import UserProfile from "./pages/user_profile.jsx";
 // import Chat from "./pages/chat.jsx";
 import AdminReportDashboard from "./pages/admin-reports.jsx";
 import AdminUserDashboard from "./pages/admin-user.jsx";
@@ -31,8 +31,8 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
-          {/* <Route path="/home" element={<Home />} /> */}
-          {/* <Route path="/profile" element={<UserProfile />} /> */}
+          <Route path="/home" element={<Home />} /> 
+          <Route path="/profile" element={<UserProfile />} /> 
           {/* <Route path="/chat" element={<Chat />} /> */}
           <Route path="/admin/users" element={<AdminUserDashboard />} />
           <Route path="/admin/reports" element={<AdminReportDashboard />} />

@@ -3,7 +3,7 @@ from .user_lookups import (
     DegreeLevel, Faculty, University, Religion
 )
 from .user import (
-    User, UserStatus, UserDetails
+    User, UserStatus, UserDetails, UserPreferences
 )
 
 from .moderation_lookups import (
@@ -20,7 +20,7 @@ from .prompts import (
 __all__ = [
     "Gender", "Sexuality", "Ethnicity", "DatingIntentions", "WAM",
     "DegreeLevel", "Faculty", "University", "Religion", 
-    "User", "UserStatus", "UserDetails", "ModerationActions", "CaseStatus",
+    "User", "UserStatus", "UserDetails","UserPreferences", "ModerationActions", "CaseStatus",
     "ReportReason", "Admin", "BlockedUser", "Report", "ModerationLog",
     "Prompt", "PromptResponse", "ProfilePhoto"
 ]
