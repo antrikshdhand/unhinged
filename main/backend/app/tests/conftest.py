@@ -11,15 +11,18 @@ def api_client():
     return APIClient()
 
 @pytest.fixture
-def test_user():
-    return User.objects.create_user(
+def test_user(db):
+    user = User.objects.create_user(
         email="testuser@example.com",
         password="Testing12!",
         first_name="Test",
         last_name="User",
         dob=date(1995, 5, 15),
-        phone="1234567890"
+        phone="1234567890",
     )
+    user.is_active = True  
+    user.save()
+    return user
 
 @pytest.fixture
 def admin_user():
