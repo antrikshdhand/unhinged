@@ -20,10 +20,12 @@ export default function Landing() {
           Real connections start here. Minimal effort, meaningful matches.
         </p>
         <div className="flex gap-4">
-          <Button className="btn--primary rounded-2xl px-6 py-3 text-lg ">
+          <Button className="btn--primary rounded-2xl px-6 py-3 text-lg" 
+            onClick={() => navigate("/register")}>
             Get Started
           </Button>
-          <Button variant="outline" className="rounded-2xl px-6 py-3 text-lg ">
+          <Button variant="outline" className="rounded-2xl px-6 py-3 text-lg"
+            onClick={() => navigate("/guest")}>
             Learn More
           </Button>
         </div>

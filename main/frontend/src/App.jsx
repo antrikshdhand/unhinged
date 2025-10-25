@@ -8,6 +8,7 @@ import Toast from "./components/Toast.jsx";
 
 import Landing from "./pages/landing.jsx";
 import Home from "./pages/home.jsx";
+import Guest from "./pages/guest.jsx";
 import UserProfile from "./pages/user_profile.jsx";
 import Chats from "./pages/chats.jsx";
 import ChatRoom from "./pages/chat-room.jsx";
@@ -51,7 +52,7 @@ export default function App() {
           <Route path="/chats/:chatId" element={<ChatRoom />} />
           <Route path="/admin/users" element={<AdminUserDashboard />} />
           <Route path="/admin/reports" element={<AdminReportDashboard />} />
-          {/* <Route path="/guest" element={<Guest />} /> */}
+          <Route path="/guest" element={<Guest />} />
           {/* <Route path="/api" element={<PublicAPI />} /> */}
           {/* <Route path="*" element={<Navigate to="/" replace />} /> */}
         </Routes>

@@ -1,0 +1,132 @@
+[
+  {
+    "id": 1,
+    "first_name": "Alex",
+    "last_name": "Rivera",
+    "age": 24,
+    "university": "University of Sydney",
+    "ethnicity": "Hispanic/Latino",
+    "sexuality": "Bisexual",
+    "photos": [
+      { "id": 1, "url": "/profiles/alex1.jpg", "slot": 1 },
+      { "id": 2, "url": "/profiles/alex2.jpg", "slot": 2 },
+      { "id": 3, "url": "/profiles/alex3.jpg", "slot": 3 }
+    ],
+    "prompts": [
+      {
+        "id": 1,
+        "prompt_question": "The best study snack is…",
+        "response_text": "Definitely instant noodles at 2am."
+      },
+      {
+        "id": 2,
+        "prompt_question": "The way to win me over is…",
+        "response_text": "Be kind to everyone, not just me."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "first_name": "Jamie",
+    "last_name": "Chen",
+    "age": 22,
+    "university": "University of NSW",
+    "ethnicity": "Asian",
+    "sexuality": "Straight",
+    "photos": [
+      { "id": 1, "url": "/profiles/jamie1.jpg", "slot": 1 },
+      { "id": 2, "url": "/profiles/jamie2.jpg", "slot": 2 },
+      { "id": 3, "url": "/profiles/jamie3.png", "slot": 3 }
+    ],
+    "prompts": [
+      {
+        "id": 1,
+        "prompt_question": "The club/society I’d recruit you into is…",
+        "response_text": "UNSW Anime Society — we have snacks!"
+      },
+      {
+        "id": 2,
+        "prompt_question": "Hot take: ____",
+        "response_text": "Group projects build character… kind of."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "first_name": "Taylor",
+    "last_name": "Patel",
+    "age": 25,
+    "university": "University of Technology Sydney",
+    "ethnicity": "Indian",
+    "sexuality": "Straight",
+    "photos": [
+      { "id": 1, "url": "/profiles/taylor1.jpg", "slot": 1 },
+      { "id": 2, "url": "/profiles/taylor2.png", "slot": 2 },
+      { "id": 3, "url": "/profiles/taylor3.png", "slot": 3 }
+    ],
+    "prompts": [
+      {
+        "id": 1,
+        "prompt_question": "Most people don’t know that I…",
+        "response_text": "Can solve a Rubik’s cube in under a minute."
+      },
+      {
+        "id": 2,
+        "prompt_question": "Our first date could be…",
+        "response_text": "Picnic at Barangaroo with some live music."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "first_name": "Morgan",
+    "last_name": "Lee",
+    "age": 27,
+    "university": "Macquarie University",
+    "ethnicity": "White",
+    "sexuality": "Pansexual",
+    "photos": [
+      { "id": 1, "url": "/profiles/morgan1.jpg", "slot": 1 },
+      { "id": 2, "url": "/profiles/morgan2.jpg", "slot": 2 },
+      { "id": 3, "url": "/profiles/morgan3.jpg", "slot": 3 }
+    ],
+    "prompts": [
+      {
+        "id": 1,
+        "prompt_question": "I’m undefeated at…",
+        "response_text": "Mario Kart and parallel parking."
+      },
+      {
+        "id": 2,
+        "prompt_question": "The hill I will die on is…",
+        "response_text": "Cereal *is* a soup."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "first_name": "Jordan",
+    "last_name": "Martinez",
+    "age": 23,
+    "university": "University of Newcastle",
+    "ethnicity": "Mixed",
+    "sexuality": "Straight",
+    "photos": [
+      { "id": 1, "url": "/profiles/jordan1.jpg", "slot": 1 },
+      { "id": 2, "url": "/profiles/jordan2.jpg", "slot": 2 },
+      { "id": 3, "url": "/profiles/jordan3.jpg", "slot": 3 }
+    ],
+    "prompts": [
+      {
+        "id": 1,
+        "prompt_question": "Green flags I look for are…",
+        "response_text": "Good communication and a sense of humour."
+      },
+      {
+        "id": 2,
+        "prompt_question": "Change my mind: ____",
+        "response_text": "Tacos are the superior food group."
+      }
+    ]
+  }
+]
