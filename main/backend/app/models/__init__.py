@@ -12,6 +12,9 @@ from .moderation_lookups import (
 from .admin import (
     Admin, BlockedUser, Report, ModerationLog
 )
+from .chats import (
+    ChatManager, Chat, Participation, Message
+)
 
 __all__ = [
     "Gender", "Sexuality", "Ethnicity", "DatingIntentions", "WAM",
