@@ -11,6 +11,10 @@ const AdminUserDashboard = () => {
   const [deactivating, setDeactivating] = useState(false);
   const [reason, setReason] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   useEffect(() => {
     fetchUsers();
@@ -34,6 +38,17 @@ const AdminUserDashboard = () => {
     user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     user.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
+
+  // Reset to first page when search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   const handleToggleUserStatus = async () => {
     if (!selectedUser) return;
@@ -59,6 +74,11 @@ const AdminUserDashboard = () => {
     } finally {
       setDeactivating(false);
     }
+  };
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    setSelectedUser(null); // Clear selection when changing pages
   };
 
   if (loading) {
@@ -111,7 +131,9 @@ const AdminUserDashboard = () => {
           <div className="card">
             {/* Search bar */}
             <div className="flex justify-between items-center mb-4 gap-6">
-              <h3 className="text-ink-800 font-semibold">Users</h3>
+              <h3 className="text-ink-800 font-semibold">
+                Users ({filteredUsers.length} total)
+              </h3>
               <input
                 type="text"
                 placeholder="Search by name or email..."
@@ -135,8 +157,8 @@ const AdminUserDashboard = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredUsers.length > 0 ? (
-                  filteredUsers.map((user) => (
+                {paginatedUsers.length > 0 ? (
+                  paginatedUsers.map((user) => (
                     <tr
                       key={user.id}
                       className={`cursor-pointer ${selectedUser?.id === user.id
@@ -172,6 +194,47 @@ const AdminUserDashboard = () => {
                 )}
               </tbody>
             </table>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-200">
+                <div className="text-sm text-gray-600">
+                  Showing {startIndex + 1}-{Math.min(endIndex, filteredUsers.length)} of {filteredUsers.length} users
+                </div>
+                <div className="flex gap-2">
+                  {/* Previous button */}
+                  <button
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="btn btn--outline px-3 py-1 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Previous
+                  </button>
+
+                  {/* Page numbers */}
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    <button
+                      key={page}
+                      onClick={() => handlePageChange(page)}
+                      className={`btn px-3 py-1 text-sm ${
+                        currentPage === page ? "bg-accent" : "btn--outline"
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  ))}
+
+                  {/* Next button */}
+                  <button
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="btn btn--outline px-3 py-1 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* User Details Panel */}
             {selectedUser && (

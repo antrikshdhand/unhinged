@@ -8,6 +8,11 @@ const AdminReportDashboard = () => {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   useEffect(() => {
     fetchReports();
@@ -25,6 +30,24 @@ const AdminReportDashboard = () => {
       setLoading(false);
     }
   };
+
+  // Filter reports based on search term
+  const filteredReports = reports.filter(report =>
+    report.reportedUser.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    report.reportedBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    report.reason.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredReports.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedReports = filteredReports.slice(startIndex, endIndex);
+
+  // Reset to first page when search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   const handleDismissReport = async (reportId) => {
     try {
@@ -58,6 +81,11 @@ const AdminReportDashboard = () => {
     } catch (err) {
       alert("Failed to deactivate user: " + err.message);
     }
+  };
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    setSelectedReport(null); // Clear selection when changing pages
   };
 
   const getChipClass = (status) => {
@@ -126,8 +154,16 @@ const AdminReportDashboard = () => {
         <div className="card">
           {/* Search bar */}
           <div className="flex justify-between items-center mb-4 gap-6">
-            <h3 className="text-ink-800 font-semibold">Reports</h3>
-            <input type="text" placeholder="Search" className="input w-60" />
+            <h3 className="text-ink-800 font-semibold">
+              Reports ({filteredReports.length} total)
+            </h3>
+            <input
+              type="text"
+              placeholder="Search reports..."
+              className="input w-60"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
           </div>
 
           {/* Table */}
@@ -144,28 +180,77 @@ const AdminReportDashboard = () => {
               </tr>
             </thead>
             <tbody>
-              {reports.map((report) => (
-                <tr
-                  key={report.id}
-                  className={`cursor-pointer ${selectedReport?.id === report.id ? "bg-cream" : ""
-                    }`}
-                  onClick={() => setSelectedReport(report)}
-                >
-                  <td>{report.id}</td>
-                  <td>{report.date}</td>
-                  <td>{report.reportedUser}</td>
-                  <td>{report.reportedBy}</td>
-                  <td>{report.reason}</td>
-                  <td>
-                    <span className={`chip ${getChipClass(report.status)}`}>
-                      {report.status}
-                    </span>
+              {paginatedReports.length > 0 ? (
+                paginatedReports.map((report) => (
+                  <tr
+                    key={report.id}
+                    className={`cursor-pointer ${selectedReport?.id === report.id ? "bg-cream" : ""
+                      }`}
+                    onClick={() => setSelectedReport(report)}
+                  >
+                    <td>{report.id}</td>
+                    <td>{report.date}</td>
+                    <td>{report.reportedUser}</td>
+                    <td>{report.reportedBy}</td>
+                    <td>{report.reason}</td>
+                    <td>
+                      <span className={`chip ${getChipClass(report.status)}`}>
+                        {report.status}
+                      </span>
+                    </td>
+                    <td>→</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="7" className="text-center text-gray-500 py-4">
+                    {searchTerm ? 'No reports found matching your search.' : 'No reports found.'}
                   </td>
-                  <td>→</td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-200">
+              <div className="text-sm text-gray-600">
+                Showing {startIndex + 1}-{Math.min(endIndex, filteredReports.length)} of {filteredReports.length} reports
+              </div>
+              <div className="flex gap-2">
+                {/* Previous button */}
+                <button
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className="btn btn--outline px-3 py-1 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Previous
+                </button>
+
+                {/* Page numbers */}
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => handlePageChange(page)}
+                    className={`btn px-3 py-1 text-sm ${
+                      currentPage === page ? "bg-accent" : "btn--outline"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+
+                {/* Next button */}
+                <button
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className="btn btn--outline px-3 py-1 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Report Details Panel */}
           {selectedReport && (
