@@ -6,6 +6,12 @@ from django.core import mail
 from importlib import reload
 from djoser import conf as djoser_conf
 from django.test.utils import override_settings
+from rest_framework import status
+from datetime import timedelta
+
+from rest_framework_simplejwt.tokens import AccessToken
+
+import importlib
 User = get_user_model()
 
 REGISTER_URL = "/api/auth/users/"
@@ -17,6 +23,9 @@ ME_URL = "/api/me/"
 
 def auth(access):
     return {"HTTP_AUTHORIZATION": f"Bearer {access}"}
+
+def as_bool(v):
+    return v if isinstance(v, bool) else str(v).lower() in ("1", "true", "yes", "on")
 
 @pytest.mark.django_db
 def test_djoser_registration(api_client):
@@ -33,62 +42,66 @@ def test_djoser_registration(api_client):
         "dob": "2000-10-10",
         "phone": "0987654321"
     }
-
+    
     response = api_client.post(REGISTER_URL, payload, format="json")
     assert response.status_code in (201, 204), response.content
     assert User.objects.filter(email="test@example.com").exists()
 
 @pytest.mark.django_db
 def test_login_refresh_logout(api_client, test_user, settings):
-    '''Testing end-end workflwo for logging in, refreshing cookie, 
-    logging out correct workflow and responses'''
-
-    # logging in
-    response = api_client.post(LOGIN_URL, {"email": test_user.email, "password": "Testing12!"}, format="json")
-    assert response.status_code == 200, response.content
+    # ---- Login
+    response = api_client.post(
+        "/api/auth/jwt/create/",
+        {"email": test_user.email, "password": "Testing12!"},
+        format="json",
+    )
+    assert response.status_code == status.HTTP_200_OK, response.content
     access = response.json()["access"]
 
-    # cookie is present with the correct flags
+    # cookie flags
     cookie = response.cookies.get(settings.REFRESH_COOKIE_NAME)
     assert cookie is not None, "Login must set a refresh cookie"
     assert bool(cookie["httponly"]) is True
-    assert bool(cookie["secure"]) is settings.REFRESH_COOKIE_SECURE
+    assert bool(cookie["secure"]) == as_bool(settings.REFRESH_COOKIE_SECURE)
     assert cookie["samesite"].lower() == settings.REFRESH_COOKIE_SAMESITE.lower()
     assert cookie["path"] == settings.REFRESH_COOKIE_PATH
 
-    # protected endpoint works with valid access token
-    response = api_client.get(ME_URL, **auth(access))
-    assert response.status_code == 200, response.content
-    assert response.json()["email"] == test_user.email 
+    # valid token works
+    r = api_client.get("/api/me/", HTTP_AUTHORIZATION=f"Bearer {access}")
+    assert r.status_code == status.HTTP_200_OK, r.content
+    assert r.json()["email"] == test_user.email
 
-    # let the access token expire, make sure it gets rejected
-    time.sleep(2)
-    response = api_client.get(ME_URL, **auth(access))
-    assert response.status_code in (401, 403), "Expired access token should be rejected"
+    # Use an explicitly expired token to assert rejection
+    expired = AccessToken.for_user(test_user)
+    expired.set_exp(lifetime=timedelta(seconds=-1))  # backdate expiration
+    r = api_client.get("/api/me/", HTTP_AUTHORIZATION=f"Bearer {str(expired)}")
+    assert r.status_code in (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN), \
+        f"Expected 401/403 for expired token, got {r.status_code} {r.content!r}"
 
-    # Refresh using the cookie
-    response = api_client.post(REFRESH_URL, {}, format="json")
-    assert response.status_code == 200, response.content 
+    #Refresh using the cookie-only endpoint
+    response = api_client.post("/api/auth/jwt/refresh/", {}, format="json")
+    assert response.status_code == status.HTTP_200_OK, response.content
     new_access = response.json()["access"]
 
     rotated = response.cookies.get(settings.REFRESH_COOKIE_NAME)
     if rotated is not None:
-        assert rotated.value != cookie.value, "Refresh cookie should rotate with rotatino enabled"
-    
-    # protected endpoint should work again with new access token
-    response = api_client.get(ME_URL, **auth(new_access))
-    assert response.status_code == 200, response.content
-    assert response.json()["email"] == test_user.email 
+        assert rotated.value != cookie.value  # rotated refresh
 
-    # logging out clears the cookies
-    response = api_client.post(LOGOUT_URL, {}, format="json", **auth(new_access))
-    assert response.status_code in (201, 204)
-    clear = response.cookies.get(settings.REFRESH_COOKIE_NAME)
-    assert clear is not None and clear.value == "", "Logout should clear refresh cookie"
+    # new access works
+    r = api_client.get("/api/me/", HTTP_AUTHORIZATION=f"Bearer {new_access}")
+    assert r.status_code == status.HTTP_200_OK, r.content
+    assert r.json()["email"] == test_user.email
 
-    # now refresh should fail
-    response = api_client.post(REFRESH_URL, {}, format="json")
-    assert response.status_code in (401, 403)
+    # Logout clears cookie
+    response = api_client.post("/api/auth/jwt/logout/", {}, format="json",
+                               HTTP_AUTHORIZATION=f"Bearer {new_access}")
+    assert response.status_code in (status.HTTP_201_CREATED, status.HTTP_204_NO_CONTENT)
+    cleared = response.cookies.get(settings.REFRESH_COOKIE_NAME)
+    assert cleared is not None and cleared.value == "", "Logout should clear refresh cookie"
+
+    # refresh now fails (no cookie)
+    response = api_client.post("/api/auth/jwt/refresh/", {}, format="json")
+    assert response.status_code in (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN)
 
 @pytest.mark.django_db
 def test_refresh_need_cookie(api_client):
