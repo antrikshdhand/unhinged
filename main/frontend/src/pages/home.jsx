@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import "../styles/home.css";
 import { useNavigate } from "react-router-dom";
 import { me, getLookups, getPhotos, getPromptResponses, getNextProfile } from "../lib/authApi";
+import { chatsApi } from "../lib/chatsApi";
 
 export default function HomePage() {
   const [lookups, setLookups] = useState({});
@@ -10,14 +11,16 @@ export default function HomePage() {
   const [prompts, setPrompts] = useState([]);
   const [cursor, setCursor] = useState(null);
   const [loggedUserId, setLoggedUserId] = useState(null);
-  const [hasActed, setHasActed] = useState(false); 
+  const [hasActed, setHasActed] = useState(false);
+
+  const [reportedUserId, setReportedUserId] = useState(null);
 
   const navigate = useNavigate();
 
   const handleLogout = () => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
-    navigate("/");
+    navigate("/"); 
   };
 
   const getLookupName = (field, idOrObj) => {
@@ -48,9 +51,11 @@ export default function HomePage() {
     })();
   }, []);
 
-  const loadNextProfile = async () => {
-    // Require Connect / Reject / Report before next profile
-    if (viewer && viewer.id !== loggedUserId && !hasActed) {
+  const loadNextProfile = async (bypass = false) => {
+    const viewingOther = viewer && viewer.id !== loggedUserId;
+
+    
+    if (viewingOther && !bypass && !hasActed && reportedUserId !== viewer?.id) {
       alert("Please select Connect, Reject, or Report before viewing the next profile.");
       return;
     }
@@ -61,16 +66,22 @@ export default function HomePage() {
       setViewer(res.data.profile);
       setPhotos(res.data.photos || []);
       setPrompts(res.data.prompts || []);
-      setHasActed(false); 
+      setHasActed(false);
+      setReportedUserId(null); 
     } catch (e) {
       alert(e.response?.data?.detail || "No more profiles found.");
     }
   };
 
-  const handleConnect = async () => {
-    
-    setHasActed(true);
-  };
+    const handleConnect = async () => {
+        try {
+          const chat = await chatsApi.createChat(viewer.id); 
+          navigate(`/chats/${chat.id}`); 
+        } catch (e) {
+          console.error("Failed to create chat:", e);
+          alert("Couldn't open chat with this user.");
+        }
+      };
 
   const handleReject = async () => {
     try {
@@ -79,14 +90,25 @@ export default function HomePage() {
       setViewer(res.data.profile);
       setPhotos(res.data.photos || []);
       setPrompts(res.data.prompts || []);
+      setHasActed(false);
+      setReportedUserId(null);
     } catch (e) {
       alert(e.response?.data?.detail || "No more profiles found.");
     }
   };
 
   const handleReport = async () => {
+    const reason = prompt("Please enter a reason for reporting this user:");
+    if (reason && reason.trim() !== "") {
+      console.log(`User has been reported for: ${reason}`);
+      alert("User has been reported. Thank you!");
+      if (viewer?.id) setReportedUserId(viewer.id);
       setHasActed(true);
+      loadNextProfile(true); 
+    } else {
+      alert("Report cancelled or reason was empty.");
     }
+  };
 
   if (!viewer) return <p>Loading…</p>;
 
@@ -96,11 +118,13 @@ export default function HomePage() {
   const mainPhoto = photos.find((p) => p.slot === 1);
   const isOwnProfile = viewer.id === loggedUserId;
 
+  const isCurrentReported = reportedUserId === viewer.id;
+
   return (
     <div className="home-container">
       <header className="home-header">
         <div className="header-right">
-          <button className="logout-btn" onClick={loadNextProfile}>
+          <button className="logout-btn" onClick={() => loadNextProfile()}>
             Next Profile
           </button>
           <button className="logout-btn" onClick={handleLogout}>
@@ -138,19 +162,27 @@ export default function HomePage() {
             </p>
           </div>
 
-          {isOwnProfile && (
+          {isOwnProfile ? (
             <div className="action-buttons">
               <button className="connect-btn">Connect</button>
               <button className="logout-btn">Reject</button>
               <button className="report-btn">Report</button>
             </div>
-          )}
-
-          {!isOwnProfile && (
-          <div className="action-buttons">
-              <button className="connect-btn" onClick={handleConnect}>Connect</button>
-              <button className="logout-btn" onClick={handleReject}>Reject</button>
-              <button className="report-btn" onClick={handleReport}>Report</button>
+          ) : (
+            <div className="action-buttons">
+              <button className="connect-btn" onClick={handleConnect}>
+                Connect
+              </button>
+              <button className="logout-btn" onClick={handleReject}>
+                Reject
+              </button>
+              <button
+                className="report-btn"
+                onClick={handleReport}
+                disabled={isCurrentReported}
+              >
+                {isCurrentReported ? "Reported" : "Report"}
+              </button>
             </div>
           )}
         </section>
@@ -166,7 +198,12 @@ export default function HomePage() {
                     <img
                       src={p.url}
                       alt=""
-                      style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 10 }}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        borderRadius: 10,
+                      }}
                     />
                   </div>
                 ))}

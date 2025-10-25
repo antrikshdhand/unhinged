@@ -143,11 +143,11 @@ export default function UserProfile() {
 
   const reader = new FileReader();
   reader.onloadend = async () => {
-    const base64String = reader.result; // ✅ "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
+    const base64String = reader.result; 
 
     const formData = {
       slot: slot,
-      url: base64String, // ✅ TextField stores this string
+      url: base64String, 
     };
 
     try {
@@ -162,10 +162,10 @@ export default function UserProfile() {
     }
   };
 
-  reader.readAsDataURL(file); // ✅ converts file → Base64 string
+  reader.readAsDataURL(file); 
 };
 
-  // Delet//e photo
+  // Delete photo
   const handleDeletePhoto = async (photo_id) => {
     if (!window.confirm("Delete this photo?")) return;
     try {
@@ -347,7 +347,7 @@ export default function UserProfile() {
       }
     }
 
-    alert("✅ Profile and prompts saved successfully!");
+    alert("✅ Profile saved successfully!");
     setLastUpdated(new Date().toLocaleString());
 
     setTimeout(() => navigate("/home"), 500);
