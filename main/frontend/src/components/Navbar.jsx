@@ -15,7 +15,7 @@ export default function Navbar(){
           <div style={{marginLeft:"auto"}}>
             <Item to="/home">Home</Item>
             <Item to="/profile">Profile</Item>
-            <Item to="/chat">Chat</Item>
+            <Item to="/chats">Chat</Item>
             <Item to="/admin/users">Admin</Item>
             <Item to="/api">API</Item>
             <Item to="/register">Sign Up</Item>

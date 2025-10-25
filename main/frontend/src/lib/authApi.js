@@ -1,9 +1,8 @@
-import axios from "axios";
+import api from './api';
+import { setToken, removeToken, getToken} from './auth';
 
-const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api/",
-  withCredentials: true,
-});
+// payload must include: email, password, re_password, first_name, last_name, dob, phone
+import axios from "axios";
 
 // Token handling
 api.interceptors.request.use(async (config) => {
@@ -96,45 +95,55 @@ export function confirmResetPassword(uid, token, new_password) {
         re_new_password: new_password
     });
 }
+export async function bootAuth() {
+    if (getToken()) return true;
+    try {
+      const { data } = await api.post("/auth/jwt/refresh/", {});
+      if (data?.access) setToken(data.access);
+      return true;
+    } catch {
+      removeToken();
+      return false;
+    }
+  }
 
 // Update user profile
 export async function updateProfile(payload) {
-  return api.post("update-profile/", payload);
+    return api.post("update-profile/", payload);
 }
-
+  
 // LOOKUPS 
 export async function getLookups() {
-  return api.get("lookups/");
+    return api.get("lookups/");
 }
 
 // PHOTOS 
 export async function uploadPhoto(data) {
-  return api.post("photos/", data);
+    return api.post("photos/", data);
 }
 
 export async function getPhotos() {
-  return api.get("photos/");
+    return api.get("photos/");
 }
 
 export async function deletePhoto(photo_id) {
-  return api.delete("photos/", { data: { photo_id } });
+    return api.delete("photos/", { data: { photo_id } });
 }
 
 //PROMPTS 
 export async function getPrompts() {
-  return api.get("prompts/"); 
+    return api.get("prompts/"); 
 }
 
 export async function getPromptResponses() {
-  return api.get("prompts/responses/"); 
+    return api.get("prompts/responses/"); 
 }
 
 export async function savePromptResponse(data) {
-  return api.post("prompts/responses/", data);
+    return api.post("prompts/responses/", data);
 }
 
 export async function getNextProfile(after) {
-  const url = after ? `matches/next/?after=${after}` : "matches/next/";
-  return api.get(url);
+    const url = after ? `matches/next/?after=${after}` : "matches/next/";
+    return api.get(url);
 }
-

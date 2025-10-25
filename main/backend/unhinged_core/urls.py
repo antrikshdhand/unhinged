@@ -27,6 +27,8 @@ urlpatterns = [
     path("api/", include("app.urls.api")),
     path("api/admin/", include("app.urls.admin_api")),
     path("api/auth/", include("app.urls.auth_api")),
+    path("api/chats/", include("app.urls.chats")),
+
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
