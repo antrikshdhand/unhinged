@@ -41,13 +41,11 @@ export default function Register() {
     }
 
     // Check if email is a student (.edu) email
-    /*
-    if (!formData.email.endsWith(".edu")) {
+    if (!formData.email.endsWith(".edu.au")) {
       setMsg("❌ Please use a valid student (.edu) email address");
       return;
     }
-    */
-
+  
     // Check age 18+
     const dobDate = new Date(formData.dob);
     const today = new Date();
