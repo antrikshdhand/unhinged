@@ -197,6 +197,8 @@ DJOSER = {
     "PASSWORD_RESET_CONFIRM_URL": "reset-password/{uid}/{token}",
     "SERIALIZERS": {
         "user_create": "app.serializers.CustomUserCreateSerializer",
+        "user": "app.serializers.UserProfileSerializer", # /api/users
+        "current_user": "app.serializers.CustomUserSerializer", # /api/me
     },
     "PERMISSIONS": {
         "user_create": ["rest_framework.permissions.AllowAny"],
@@ -228,3 +230,8 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
 ]
 AUTH_USER_MODEL = "app.User"
+
+import os
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')

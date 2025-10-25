@@ -4,8 +4,12 @@ from django.db import models
 import uuid
 
 class Admin(models.Model):
-    admin_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="admin_profile"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -52,7 +56,7 @@ class Report(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
-    resolved_at = models.DateTimeField(auto_now=True)
+    resolved_at = models.DateTimeField(null=True)
 
     def __str__(self):
         return f"Report ({self.reason}) - {self.reporter.email} -> {self.reported.email}"
@@ -74,7 +78,6 @@ class ModerationLog(models.Model):
     action = models.ForeignKey("ModerationActions", on_delete=models.PROTECT)
     reason = models.TextField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-    resolved_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f"{self.action} - {self.user.email}"

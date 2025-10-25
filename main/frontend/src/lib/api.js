@@ -1,9 +1,11 @@
-// Axios instance and interceptors setup
-import axios from 'axios';
-import {getToken, removeToken, setToken} from './auth';
+ // lib/api.js
+import axios from "axios";
+import { getToken, setToken, removeToken } from "./auth";
+
+export const API_BASE_URL = "http://127.0.0.1:8000";
 
 const api = axios.create({
-  baseURL: 'http://127.0.0.1:8000/api',
+  baseURL: "http://127.0.0.1:8000/api/",
   withCredentials: true,
 });
 
@@ -71,7 +73,8 @@ api.interceptors.response.use(
       if (!newAccess) throw new Error('No access token in refresh response');
 
       setToken(newAccess);
-      isRefreshing = false;
+      localStorage.setItem("accessToken", newAccess);
+      api.defaults.headers.Authorization = `Bearer ${newAccess}`;
       publish(newAccess);
 
       config.headers.Authorization = 'Bearer ' + newAccess;
@@ -80,6 +83,8 @@ api.interceptors.response.use(
       isRefreshing = false;
       publish(null);
       removeToken();
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
       return Promise.reject(e);
     }
   }

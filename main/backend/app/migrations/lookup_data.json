@@ -38,5 +38,18 @@
   "app.Religion": {
     "field": "religion",
     "values": ["Atheist", "Christian", "Muslim", "Hindu", "Buddhist", "Jewish", "Other"]
+  },
+
+  "app.ModerationActions": {
+    "field": "action",
+    "values": ["deactivate", "reactivate"]
+  },
+  "app.ReportReason": {
+    "field": "reason",
+    "values": ["Nudity", "Fake user/AI", "Offensive"]
+  },
+  "app.CaseStatus": {
+    "field": "status",
+    "values": ["Reported", "Dismissed", "User deactivated"]
   }
 }
