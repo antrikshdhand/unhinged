@@ -1,22 +1,28 @@
-# app/serializers.py
-from djoser.serializers import UserCreateSerializer as BaseUserCreateSerializer, \
-    UserSerializer as BaseUserSerializer
 from rest_framework import serializers
-from app.models import User
+from djoser.serializers import UserCreateSerializer as BaseUserCreateSerializer, \
+UserSerializer as BaseUserSerializer
+from app.models import (
+    User, UserDetails, UserPreferences,
+    Gender, Sexuality, Ethnicity, DatingIntentions,
+    WAM, DegreeLevel, Faculty, University, Religion,
+    ProfilePhoto, Prompt, PromptResponse
+)
+from datetime import date
+from uuid import UUID
 
-# For registration
 class CustomUserCreateSerializer(BaseUserCreateSerializer):
     first_name = serializers.CharField(required=True)
-    last_name  = serializers.CharField(required=True)
-    dob        = serializers.DateField(required=True)
-    phone      = serializers.RegexField(regex=r"^\d{10}$", required=True)
+    last_name = serializers.CharField(required=True)
+    dob = serializers.DateField(required=True)
+    phone = serializers.RegexField(regex=r"^\d{10}$", required=True)
 
     class Meta(BaseUserCreateSerializer.Meta):
         model = User
-        fields = ("id", "email", "password", "re_password",
-                  "first_name", "last_name", "dob", "phone")
+        fields = (
+            "id", "email", "password", "re_password",
+            "first_name", "last_name", "dob", "phone"
+        )
 
-# For getting a user
 class CustomUserSerializer(BaseUserSerializer):
     admin_id = serializers.SerializerMethodField()
 
@@ -38,4 +44,161 @@ class CustomUserSerializer(BaseUserSerializer):
             "is_active",
             "status",
             "admin_id",
+        )       
+
+class UserDetailsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserDetails
+        fields = [
+            "age", "height_cm", "gender", "sexuality", "ethnicity",
+            "intentions", "wam", "drink", "smoke", "kids",
+            "degree_level", "faculty", "university",
+            "international_student", "religion", "updated_at"
+        ]
+
+    def get_fields(self):
+        """ Dynamically attach lookup querysets """
+        fields = super().get_fields()
+        fields["gender"].queryset = Gender.objects.all()
+        fields["sexuality"].queryset = Sexuality.objects.all()
+        fields["ethnicity"].queryset = Ethnicity.objects.all()
+        fields["intentions"].queryset = DatingIntentions.objects.all()
+        fields["wam"].queryset = WAM.objects.all()
+        fields["degree_level"].queryset = DegreeLevel.objects.all()
+        fields["faculty"].queryset = Faculty.objects.all()
+        fields["university"].queryset = University.objects.all()
+        fields["religion"].queryset = Religion.objects.all()
+        return fields
+
+class UserPreferencesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserPreferences
+        fields = [
+            "min_age", "max_age", "min_height", "max_height",
+            "gender", "ethnicity", "intentions", "wam",
+            "degree_level", "faculty", "university", "religion",
+            "drink", "smoke", "kids", "international_student",
+            "updated_at"
+        ]
+
+    def get_fields(self):
+        """ Attach querysets to foreign key fields """
+        fields = super().get_fields()
+        fields["gender"].queryset = Gender.objects.all()
+        fields["ethnicity"].queryset = Ethnicity.objects.all()
+        fields["intentions"].queryset = DatingIntentions.objects.all()
+        fields["wam"].queryset = WAM.objects.all()
+        fields["degree_level"].queryset = DegreeLevel.objects.all()
+        fields["faculty"].queryset = Faculty.objects.all()
+        fields["university"].queryset = University.objects.all()
+        fields["religion"].queryset = Religion.objects.all()
+        return fields
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    userdetails = UserDetailsSerializer(required=False)
+    preferences = UserPreferencesSerializer(required=False)
+
+    class Meta:
+        model = User
+        fields = [
+            "id", "email", "first_name", "last_name",
+            "dob", "phone", "userdetails", "preferences"
+        ]
+
+    def update(self, instance, validated_data):
+        details_data = validated_data.pop("userdetails", None)
+        pref_data = validated_data.pop("preferences", None)
+
+        # --- Base user ---
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+
+        if details_data:
+            details, _ = UserDetails.objects.get_or_create(user=instance)
+            for attr, value in details_data.items():
+                setattr(details, attr, value)
+
+            if instance.dob:
+                today = date.today()
+                details.age = (
+                    today.year
+                    - instance.dob.year
+                    - ((today.month, today.day) < (instance.dob.month, instance.dob.day))
+                )
+            details.save()
+
+        if pref_data:
+            prefs, _ = UserPreferences.objects.get_or_create(user=instance)
+            for attr, value in pref_data.items():
+                setattr(prefs, attr, value)
+            prefs.save()
+
+        return instance
+
+class ProfilePhotoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProfilePhoto
+        fields = ["id", "slot", "url", "uploaded_at", "updated_at"]
+
+class PromptSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Prompt
+        fields = ["id", "question", "category"]
+
+
+class PromptResponseReadSerializer(serializers.ModelSerializer):
+    prompt = PromptSerializer(read_only=True)
+    prompt_question = serializers.CharField(source="prompt.question",read_only=True)
+    prompt_id = serializers.UUIDField(source="prompt.id",read_only=True)
+
+
+    class Meta:
+        model = PromptResponse
+        fields = ["id", "prompt", "prompt_question","prompt_id","response_text", "slot", "created_at", "updated_at"]
+
+class PromptResponseWriteSerializer(serializers.ModelSerializer):
+    prompt = serializers.CharField()
+
+    class Meta:
+        model = PromptResponse
+        fields = ["prompt", "response_text", "slot"]
+
+    def validate_slot(self, value):
+        if not (1 <= value <= 5):
+            raise serializers.ValidationError("Slot must be between 1 and 5.")
+        return value
+
+    def create(self, validated_data):
+        """
+        Handles saving or updating a prompt response.
+        If the prompt is a question text, it auto-creates it.
+        If the slot already exists, update instead of creating new.
+        """
+        from uuid import UUID
+        user = self.context["request"].user
+        prompt_value = validated_data.pop("prompt")
+
+        try:
+            prompt_obj = Prompt.objects.get(id=UUID(str(prompt_value)))
+        except (ValueError, Prompt.DoesNotExist):
+            prompt_obj, _ = Prompt.objects.get_or_create(
+                question=prompt_value.strip(),
+                defaults={"category": f"Slot {validated_data['slot']}"},
+            )
+
+        prompt_response, _ = PromptResponse.objects.update_or_create(
+            user=user,
+            slot=validated_data["slot"],
+            defaults={
+                "prompt": prompt_obj,
+                "response_text": validated_data.get("response_text", "").strip(),
+            },
         )
+        return prompt_response
+
+    def to_representation(self, instance):
+        """Return the nested prompt with question text."""
+        return PromptResponseReadSerializer(instance).data
+    
+    

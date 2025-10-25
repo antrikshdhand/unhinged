@@ -66,8 +66,10 @@ class ProfilePhoto(models.Model):
         null=True,
         help_text="Optional internal storage reference (e.g. S3 key or blob path)",
     )
-    url = models.URLField(
-        max_length=500,
+    url = models.TextField(
+        blank=True,
+        null=True,
+        #max_length=500,
         help_text="Publicly accessible image URL (max 5MB recommended)",
     )
     uploaded_at = models.DateTimeField(auto_now_add=True)

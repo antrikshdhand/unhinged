@@ -90,29 +90,66 @@ class UserStatus(models.Model):
         return self.status
 
 class UserDetails(models.Model):
-    # If a User is deleted, so will the UserDetails
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE) 
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 
-    age = models.PositiveIntegerField(validators=[MinValueValidator(18), MaxValueValidator(90)])
-    height_cm = models.PositiveSmallIntegerField(validators=[MinValueValidator(100), MaxValueValidator(260)])
+    age = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(18), MaxValueValidator(90)]
+    )
+    height_cm = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(100), MaxValueValidator(260)]
+    )
 
-    # PROTECT will prevent the deletion of a lookup entry until no User references it
-    gender = models.ForeignKey("Gender", on_delete=models.PROTECT)
-    sexuality = models.ForeignKey("Sexuality", on_delete=models.PROTECT)
-    ethnicity = models.ForeignKey("Ethnicity", on_delete=models.PROTECT)
-    intentions = models.ForeignKey("DatingIntentions", on_delete=models.PROTECT)
-    wam = models.ForeignKey("WAM", on_delete=models.PROTECT)
+    # --- Foreign keys (now nullable like Preferences) ---
+    gender = models.ForeignKey("Gender", on_delete=models.PROTECT, null=True, blank=True)
+    sexuality = models.ForeignKey("Sexuality", on_delete=models.PROTECT, null=True, blank=True)
+    ethnicity = models.ForeignKey("Ethnicity", on_delete=models.PROTECT, null=True, blank=True)
+    intentions = models.ForeignKey("DatingIntentions", on_delete=models.PROTECT, null=True, blank=True)
+    wam = models.ForeignKey("WAM", on_delete=models.PROTECT, null=True, blank=True)
+    degree_level = models.ForeignKey("DegreeLevel", on_delete=models.PROTECT, null=True, blank=True)
+    faculty = models.ForeignKey("Faculty", on_delete=models.PROTECT, null=True, blank=True)
+    university = models.ForeignKey("University", on_delete=models.PROTECT, null=True, blank=True)
+    religion = models.ForeignKey("Religion", on_delete=models.PROTECT, null=True, blank=True)
 
+    # --- Booleans ---
     drink = models.BooleanField(null=True, blank=True)
     smoke = models.BooleanField(null=True, blank=True)
     kids = models.BooleanField(null=True, blank=True)
-
-    degree_level = models.ForeignKey("DegreeLevel", on_delete=models.PROTECT)
-    faculty = models.ForeignKey("Faculty", on_delete=models.PROTECT)
-    university = models.ForeignKey("University", on_delete=models.PROTECT)
-
     international_student = models.BooleanField(null=True, blank=True)
 
-    religion = models.ForeignKey("Religion", on_delete=models.PROTECT)
+    updated_at = models.DateTimeField(auto_now=True)
 
-    updated_at = models.DateTimeField(auto_now=True) # update on save
+    def __str__(self):
+        return f"Details for {self.user.email}"
+
+class UserPreferences(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="preferences"
+    )
+
+    min_age = models.PositiveIntegerField(null=True, blank=True)
+    max_age = models.PositiveIntegerField(null=True, blank=True)
+    min_height = models.PositiveIntegerField(null=True, blank=True)
+    max_height = models.PositiveIntegerField(null=True, blank=True)
+
+    gender = models.ForeignKey("app.Gender", null=True, blank=True, on_delete=models.SET_NULL)
+    ethnicity = models.ForeignKey("app.Ethnicity", null=True, blank=True, on_delete=models.SET_NULL)
+    intentions = models.ForeignKey("app.DatingIntentions", null=True, blank=True, on_delete=models.SET_NULL)
+    wam = models.ForeignKey("app.WAM", null=True, blank=True, on_delete=models.SET_NULL)
+    degree_level = models.ForeignKey("app.DegreeLevel", null=True, blank=True, on_delete=models.SET_NULL)
+    faculty = models.ForeignKey("app.Faculty", null=True, blank=True, on_delete=models.SET_NULL)
+    university = models.ForeignKey("app.University", null=True, blank=True, on_delete=models.SET_NULL)
+    religion = models.ForeignKey("app.Religion", null=True, blank=True, on_delete=models.SET_NULL)
+
+    drink = models.BooleanField(default=False)
+    smoke = models.BooleanField(default=False)
+    kids = models.BooleanField(default=False)
+    international_student = models.BooleanField(default=False)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Preferences for {self.user.email}"

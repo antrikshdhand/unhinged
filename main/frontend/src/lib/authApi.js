@@ -1,73 +1,87 @@
-import api from './api';
-import { setToken, removeToken } from './auth';
-import { API_BASE_URL } from './api';
+import axios from "axios";
 
-// payload must include: email, password, re_password, first_name, last_name, dob, phone
+const api = axios.create({
+  baseURL: "http://127.0.0.1:8000/api/",
+  withCredentials: true,
+});
+
+// Token handling
+api.interceptors.request.use(async (config) => {
+  let token = localStorage.getItem("accessToken");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (
+      error.response &&
+      error.response.status === 401 &&
+      !originalRequest._retry
+    ) {
+      originalRequest._retry = true;
+      const refresh = localStorage.getItem("refreshToken");
+      if (refresh) {
+        try {
+          const { data } = await axios.post(
+            "http://127.0.0.1:8000/api/auth/jwt/refresh/",
+            { refresh }
+          );
+          localStorage.setItem("accessToken", data.access);
+          api.defaults.headers.Authorization = `Bearer ${data.access}`;
+          return api(originalRequest);
+        } catch (refreshError) {
+          console.error("🔒 Refresh token invalid, logging out");
+          localStorage.removeItem("accessToken");
+          localStorage.removeItem("refreshToken");
+          window.location.href = "/login";
+        }
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+
+// AUTH FUNCTIONS
+
+// Register new user
 export function register(payload) {
-    return api.post('/auth/users/', payload);
+  return api.post("auth/users/", payload);
 }
-  
+
+// Activate registered account
 export function activate(uid, token) {
-    return api.post('/auth/users/activation/', { uid, token });
+  return api.post("auth/users/activation/", { uid, token });
 }
 
+// Login and save tokens
 export async function login(email, password) {
+  const response = await api.post("auth/jwt/create/", { email, password });
+  localStorage.setItem("accessToken", response.data.access);
+  localStorage.setItem("refreshToken", response.data.refresh);
+  return response;
+}
+
+// Logout and remove tokens
+export async function logout() {
   try {
-    // Step 1: Login and get tokens
-    const loginResponse = await fetch(`${API_BASE_URL}/api/auth/jwt/create/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email, password }),
-      credentials: 'include'
-    });
-
-    if (!loginResponse.ok) {
-      throw new Error('Login failed');
-    }
-
-    const tokens = await loginResponse.json();
-    
-    // Step 2: Get user profile data using the access token
-    const userResponse = await fetch(`${API_BASE_URL}/api/me/`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${tokens.access}`,
-      },
-    });
-
-    if (!userResponse.ok) {
-      throw new Error('Failed to fetch user data');
-    }
-
-    const userData = await userResponse.json();
-    console.log(userData);
-
-    // Step 3: Store tokens in localStorage
-    localStorage.setItem('access_token', tokens.access);
-    localStorage.setItem('refresh_token', tokens.refresh);
-    
-    // Step 4: Return combined response with user data
-    return {
-      ...tokens,
-      user: userData
-    };
-    
-  } catch (error) {
-    console.error('Login error:', error);
-    throw error;
+    await api.post("auth/jwt/logout/", {});
+  } finally {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
   }
 }
-  
-export async function logout() {
-    try { await api.post('/auth/jwt/logout/', {}); }
-    finally { removeToken(); }
-}
-  
-export function me() {
-    return api.get('/me/');
+
+// PROFILE FUNCTIONS 
+
+// Get user profile (requires token)
+export async function me() {
+  return api.get("me/");
 }
 
 export function requestPasswordReset(email) {
@@ -82,3 +96,45 @@ export function confirmResetPassword(uid, token, new_password) {
         re_new_password: new_password
     });
 }
+
+// Update user profile
+export async function updateProfile(payload) {
+  return api.post("update-profile/", payload);
+}
+
+// LOOKUPS 
+export async function getLookups() {
+  return api.get("lookups/");
+}
+
+// PHOTOS 
+export async function uploadPhoto(data) {
+  return api.post("photos/", data);
+}
+
+export async function getPhotos() {
+  return api.get("photos/");
+}
+
+export async function deletePhoto(photo_id) {
+  return api.delete("photos/", { data: { photo_id } });
+}
+
+//PROMPTS 
+export async function getPrompts() {
+  return api.get("prompts/"); 
+}
+
+export async function getPromptResponses() {
+  return api.get("prompts/responses/"); 
+}
+
+export async function savePromptResponse(data) {
+  return api.post("prompts/responses/", data);
+}
+
+export async function getNextProfile(after) {
+  const url = after ? `matches/next/?after=${after}` : "matches/next/";
+  return api.get(url);
+}
+

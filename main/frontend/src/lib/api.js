@@ -1,95 +1,91 @@
-// Axios instance and interceptors setup
-import axios from 'axios';
-import {getToken, removeToken, setToken} from './auth';
+ // lib/api.js
+import axios from "axios";
+import { getToken, setToken, removeToken } from "./auth";
+
+export const API_BASE_URL = "http://127.0.0.1:8000";
 
 const api = axios.create({
-  baseURL: 'http://127.0.0.1:8000/api',
+  baseURL: "http://127.0.0.1:8000/api/",
   withCredentials: true,
 });
 
-export const API_BASE_URL = 'http://localhost:8000';
+// CSRF (DRF default names)
+api.defaults.xsrfCookieName = "csrftoken";
+api.defaults.xsrfHeaderName = "X-CSRFToken";
 
-// Add interceptors here if needed
-api.defaults.xsrfCookieName = 'csrftoken';
-api.defaults.xsrfHeaderName = 'X-CSRFToken'
+//Boot token from localStorage into memory so first request is authenticated
+const bootAccess = localStorage.getItem("accessToken");
+if (bootAccess) setToken(bootAccess);
 
-// Attaching autherisation header if have access token
-api.interceptors.request.use(function(config) {
-  const token = getToken();
-  if (token) {
-    config.headers.Authorization = 'Bearer ' + token;
-  }
+
+api.interceptors.request.use((config) => {
+  let token = getToken() || localStorage.getItem("accessToken");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
-})
+});
 
 let isRefreshing = false;
-let pendingRequests = [];
+let queue = [];
 
-function subscribe(callback) {
-  pendingRequests.push(callback);
-}
-
+function subscribe(cb) { queue.push(cb); }
 function publish(newToken) {
-  for(let i = 0; i < pendingRequests.length; i++) {
-    try {
-      pendingRequests[i](newToken);
-    } catch (e) {}
-  }
-  pendingRequests = []
+  queue.forEach((cb) => cb(newToken));
+  queue = [];
 }
 
-// Response intercept to auto-refresh on 401
 api.interceptors.response.use(
-  function success(response) {
-    return response;
-  },
-  function failure(error) {
-    let config = error && error.config;
-    let response = error && error.response;
+  (res) => res,
+  async (error) => {
+    const originalRequest = error.config;
+    if (error.response?.status !== 401 || originalRequest._retry) {
+      return Promise.reject(error);
+    }
 
-    let isAuthRoute = config && config.url && config.url.indexOf('/auth/jwt') !== -1;
-    if(!response || response.status !==401 || (config && config._retry) || isAuthRoute) {
+    const refresh = localStorage.getItem("refreshToken");
+    if (!refresh) {
+      removeToken();
+      localStorage.removeItem("accessToken");
       return Promise.reject(error);
     }
 
     if (isRefreshing) {
-      return new Promise(function (resolve, reject) {
-        subscribe(function(token) {
-          if (token) {
-            config.headers.Authorization = 'Bearer ' +token;
-            config._retry = true;
-            resolve(api(config));
-          } else {
-            reject(error);
+      return new Promise((resolve) => {
+        subscribe((newToken) => {
+          if (newToken) {
+            originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            resolve(api(originalRequest));
           }
         });
       });
     }
 
-    config._retry = true;
-    isRefreshing = true;
+    try {
+      isRefreshing = true;
+      originalRequest._retry = true;
 
-    return api.post('/auth/jwt/refresh/', {})
-    .then(function(r) {
-      let newAccess = r && r.data && r.data.access;
-      if(!newAccess) {
-        throw new Error('No access token in refresh response');
-      }
+      const { data } = await axios.post(
+        "http://127.0.0.1:8000/api/auth/jwt/refresh/",
+        { refresh }
+      );
+
+      const newAccess = data.access;
+      if (!newAccess) throw new Error("No 'access' in refresh response");
+
       setToken(newAccess);
-      isRefreshing = false;
+      localStorage.setItem("accessToken", newAccess);
+      api.defaults.headers.Authorization = `Bearer ${newAccess}`;
       publish(newAccess);
-
-      config.headers.Authorization = 'Bearer ' + newAccess;
-      return api(config);
-    })
-    .catch(function(e) {
-      isRefreshing = false;
+      return api(originalRequest);
+    } catch (e) {
       publish(null);
       removeToken();
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
       return Promise.reject(e);
-    });
+    } finally {
+      isRefreshing = false;
+    }
   }
-
 );
 
 export default api;
