@@ -1,0 +1,78 @@
+/* Center the whole page */
+.register-page {
+  display: flex; 
+  justify-content: center;
+  align-items: center;
+  min-height: 50vh;
+  
+}
+
+/* Main box */
+.register-box {
+  max-width: 800px;      
+  width: 100%;
+  border-radius: 14px;
+  min-height: 650px;
+  background: white;
+  text-align: center;
+}
+
+/* Heading */
+.register-box h1 {
+  font-size: 2rem;       
+  font-weight: 700;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+/* Form layout */
+.register-box form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Input fields (all same size) */
+.register-box input[type="text"],
+.register-box input[type="email"],
+.register-box input[type="password"],
+.register-box input[type="date"],
+.register-box input[type="tel"] {
+  width: 100%;
+  max-width: 600px;       
+  padding: 0.9rem;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 1rem;
+}
+
+/* Terms checkbox */
+.register-box .terms {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: #555;
+  margin-top: 1rem;
+}
+
+/* Button */
+.register-box button {
+  margin-top: 1.5rem;
+  width: 100%;
+  max-width: 600px;
+  padding: 1rem;
+  background: #f5e6cc;     
+  color: #333;
+  font-weight: bold;
+  font-size: 1.1rem;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.register-box button:hover {
+  background: #ecd9b9;     
+}

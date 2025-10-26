@@ -1,12 +1,19 @@
-// Token helpers for authentication
+let accessToken = sessionStorage.getItem("access") || null;
+
 export function getToken() {
-  return localStorage.getItem('token');
+  return accessToken;
 }
 
 export function setToken(token) {
-  localStorage.setItem('token', token);
+  accessToken = token;
+  try {
+    sessionStorage.setItem("access", token);
+  } catch {}
 }
 
 export function removeToken() {
-  localStorage.removeItem('token');
+  accessToken = null;
+  try {
+    sessionStorage.removeItem("access");
+  } catch {}
 }

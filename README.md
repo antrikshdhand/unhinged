@@ -3,7 +3,7 @@
     <img src="docs/img/icon.png" alt="Logo" width="80">
     <h3 align="center">UnHinged</h3>
     <p align="center">
-        Fri-13-16-11 · ELEC3609
+        Thu-13-16-11 · ELEC3609
     </p>
 </div>
 
@@ -48,6 +48,8 @@ brew services start postgresql@17
 # Check installation
 psql --version
 ```
+To start a PostgresSQL service:
+```sudo service postgresql start```
 
 2. Set up user and database
 
@@ -61,9 +63,8 @@ postgres=# \q
 The `postgres` user should now be set up. To set up the database:
 
 ```
-psql -U postgres
+psql -U postgres or sudo -u postgres psql
 postgres=# CREATE DATABASE unhinged;
-CREATE DATABASE
 ```
 
 Ensure to update your `backend/.env` file with the database password.
@@ -79,10 +80,45 @@ python manage.py migrate
 ```
 
 2. Start server:
+in main/backend
 ```
 python manage.py runserver
 ```
 
+In a new terminal, navigate to the `frontend` folder of the project.
+Before you begin, ensure you have the following installed on your system:
+
+- **Node.js** (version 16.0 or higher)
+- **npm** (comes with Node.js) or **yarn**
+
+You can check if Node.js is installed by running:
+```bash
+node --version
+npm --version
+```
+
+3. Install dependencies (first time only):
+```bash
+npm install
+```
+
+4. Run the frontend:
+```bash
+npm run dev
+```
+in another terminal in main/backed
+```
+daphne -b 0.0.0.0 -p 8000 unhinged_core.asgi:application
+```
+
+in another terminal in main/backed
+```
+redis-server
+```
+in another terminal in main/frontend
+```
+npm run dev -- --host 127.0.0.1
+```
 The project should be up and running. 
 
 To confirm that Django has successfully connected to the PostgreSQL database, you may run (in a separate terminal):
@@ -90,6 +126,13 @@ To confirm that Django has successfully connected to the PostgreSQL database, yo
 ```
 psql -U postgres -d unhinged
 postgres=# \dt
+```
+
+### Running the test suite
+
+This project uses `pytest-django` for its testing. To run all tests, navigate to `main/backend` and run:
+```
+python -m pytest
 ```
 
 You should see Django tables like `auth_user`, `django_migrations`, etc.
@@ -135,7 +178,7 @@ You should see Django tables like `auth_user`, `django_migrations`, etc.
 ### Frontend
 - **Framework:** React with JavaScript & CSS
 - **AJAX:** Dynamic updates (likes, matches, messages) without page reload
-- **Real-Time:** WebSockets for live chat and notifications
+- **Real-Time:** WebSockets for live chat and notifications using Daphne
 - **Responsive UI:** Clear and consistent styling for desktop use
 
 ### API

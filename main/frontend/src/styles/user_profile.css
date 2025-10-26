@@ -1,0 +1,129 @@
+ /* src/styles/user_profile.css */
+
+.profile-page {
+  background: var(--bg);
+  min-height: 100vh;
+  padding: 4rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-title {
+  font-size: 3rem;
+  font-weight: bold;
+  margin-bottom: 3rem;
+  text-align: center;
+}
+
+.profile-top-box {
+  display: flex;
+  flex-direction: row;
+  gap: 4rem;
+  width: 100%;
+  max-width: 1000px;
+  margin-bottom: 4rem;
+  padding: 2rem;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-section h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.profile-inputs input,
+.profile-inputs select {
+  width: 100%;
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  font-size: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.profile-photos-box {
+  width: 100%;
+  max-width: 1000px;
+  padding: 2rem;
+}
+
+.profile-photos-box h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.photos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.photo-slot {
+  background: #e5e7eb;
+  height: 120px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.photo-slot:hover {
+  background: #d1d5db;
+}
+
+
+@media (max-width: 900px) {
+  .profile-top-box {
+    flex-direction: column;
+  }
+}
+
+.profile-inputs select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  font-size: 1rem;
+  color: #333;
+  margin-bottom: 1.2rem;
+  cursor: pointer;
+}
+
+
+.profile-inputs select::after {
+  content: "▼";
+  position: absolute;
+  right: 16px;
+  pointer-events: none;
+}
+
+
+.profile-inputs select:hover {
+  border-color: #888;
+}
+
+.profile-inputs select:focus {
+  border-color: #4f46e5; 
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+}
