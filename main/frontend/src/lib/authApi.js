@@ -96,16 +96,16 @@ export function confirmResetPassword(uid, token, new_password) {
     });
 }
 export async function bootAuth() {
-    if (getToken()) return true;
-    try {
-      const { data } = await api.post("/auth/jwt/refresh/", {});
-      if (data?.access) setToken(data.access);
-      return true;
+  if (getToken()) return true;
+  try {
+    const { data } = await api.post("/auth/jwt/refresh/", {});
+    if (data?.access) setToken(data.access);
+    return true;
     } catch {
-      removeToken();
-      return false;
-    }
+    removeToken();
+    return false;
   }
+}
 
 // Update user profile
 export async function updateProfile(payload) {

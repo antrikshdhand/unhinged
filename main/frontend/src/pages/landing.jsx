@@ -12,8 +12,10 @@ export default function Landing() {
     <div className="bg-cream min-h-screen text-gray-800">
       
       {/* Hero Section */}
-      <section className="flex flex-col items-center text-center px-6 py-36 ">
-        <h2 className="text-4xl font-bold max-w-2xl mb-4">
+      <section
+        className="flex flex-col items-center justify-center text-center px-6 py-36"
+        style={{ minHeight: "60vh" }}
+      >        <h2 className="text-4xl font-bold max-w-2xl mb-4">
           A new way to meet people who actually get you.
         </h2>
         <p className="text-lg text-gray-600 mb-8">
@@ -32,7 +34,7 @@ export default function Landing() {
       </section>
 
       {/* How It Works */}
-      <section className="px-8 py-20 grid md:grid-cols-3 gap-8 text-center mt-20">
+      <section className="px-8 py-10 grid md:grid-cols-3 gap-8 text-center">
         {[
           { icon: Users, title: "Build your profile", desc: "Add prompts & photos." },
           { icon: Heart, title: "Discover matches", desc: "Curated connections." },
@@ -49,7 +51,7 @@ export default function Landing() {
       </section>
 
       {/* Preview Profiles */}
-      <section className="px-8 py-20 bg-stone text-center">
+      {/* <section className="px-8 py-20 bg-stone text-center">
         <h2 className="text-3xl font-bold mb-10">
           Designed to feel human, not like an app.
         </h2>
@@ -66,10 +68,10 @@ export default function Landing() {
             </motion.div>
           ))}
         </div>
-      </section>
+      </section> */}
 
       {/* Trust / Safety */}
-      <section className="px-8 py-20 text-center bg-white mb-24">
+      <section className="px-8 py-20 text-center bg-white">
         <h2 className="text-3xl font-bold mb-6">Your safety comes first
          <Shield className="w-10 h-148 text-muted" /></h2>
         <p className="text-gray-600 max-w-xl mx-auto mb-10">
@@ -83,28 +85,28 @@ export default function Landing() {
       <section className="px-8 py-20 bg-stone text-center">
         <h2 className="text-3xl font-bold mb-6">Ready to meet someone who feels right?</h2>
         <Button
-          className="bg-accent text-gray-800 rounded-2xl px-8 py-4 text-lg shadow-md"
+          className="nt text-gray-800 rounded-2xl px-8 py-4 text-lg shadow-md"
           onClick={() => navigate("/register")} 
         >
-          Sign Up Today
+          Sign Up
         </Button>
         <Button
           variant="outline"
           className="bg-white text-gray-800 rounded-2xl px-8 py-4 text-lg shadow-md"
           onClick={() => navigate("/login")}
         >
-          Sign In
+          Login
         </Button>
       </section>
 
       {/* Footer */}
-      <footer className="bg-stone px-8 py-6 text-center text-gray-600 text-sm">
-        <div className="flex justify-center gap-6 mb-4">
+      <footer className="bg-stone py-6 text-center text-gray-600 text-sm">
+        {/* <div className="flex justify-center gap-6 mb-4">
           <a href="#">About</a>
           <a href="#">Privacy</a>
           <a href="#">Terms</a>
           <a href="#">Contact</a>
-        </div>
+        </div> */}
         <p>Made for real connections.</p>
       </footer>
     </div>

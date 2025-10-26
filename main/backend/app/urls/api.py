@@ -1,12 +1,10 @@
 from django.urls import path
 
 from app.views.api import Me, UpdateProfile,Lookups, UploadPhoto, PromptsView, PromptResponseListView,NextMatch 
-from app.views.base import home
-from django.conf import settings
-from django.conf.urls.static import static
+from app.views.base import api_home
 
 urlpatterns = [
-    path("", home, name="home"),
+    path("", api_home, name="home"),
     
     path("me/", Me.as_view(), name="me"),
     path("update-profile/", UpdateProfile.as_view(), name="update-profile"),

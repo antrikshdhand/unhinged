@@ -40,7 +40,8 @@ export default function App() {
       <Navbar />
       <div className="container">
         <Routes>
-          <Route path="/" element={<Landing />} />
+          <Route path="/" element={<Navigate to="/landing" replace />} />
+          <Route path="/landing" element={<Landing />} />
           <Route path="/register" element={<Register />} /> 
           <Route path="/activate/:uid/:token" element={<Activate />} />
           <Route path="/login" element={<Login />} />
