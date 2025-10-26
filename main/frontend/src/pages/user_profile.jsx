@@ -11,7 +11,7 @@ import {
   getPhotos,
   uploadPhoto,
   deletePhoto
-} from "../lib/authApi";
+} from "../lib/profileApi";
 
 export default function UserProfile() {
   const [loading, setLoading] = useState(true);

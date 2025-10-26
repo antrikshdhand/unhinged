@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import Navbar from "./components/Navbar.jsx";
 import Toast from "./components/Toast.jsx";
+import RequireAdmin from "./components/RequireAdmin.jsx";
 
 import Landing from "./pages/landing.jsx";
 import Home from "./pages/home.jsx";
@@ -25,10 +26,12 @@ import ResetPassword from "./pages/resetPassword.jsx";
 
 export default function App() {
   const [ready, setReady] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
 
   useEffect(() => {
     (async () => {
-      await bootAuth();     // will set the access token if the refresh cookie exists
+      const ok = await bootAuth(); // refresh if cookie exists
+      setLoggedIn(ok);
       setReady(true);
     })();
   }, []);
@@ -37,25 +40,40 @@ export default function App() {
 
   return (
     <>
-      <Navbar />
+      <Navbar loggedIn={loggedIn} />
       <div className="container">
         <Routes>
           <Route path="/" element={<Navigate to="/landing" replace />} />
           <Route path="/landing" element={<Landing />} />
-          <Route path="/register" element={<Register />} /> 
+          <Route path="/register" element={<Register />} />
           <Route path="/activate/:uid/:token" element={<Activate />} />
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
-          <Route path="/home" element={<Home />} /> 
-          <Route path="/profile" element={<UserProfile />} /> 
+
+          <Route path="/home" element={<Home />} />
+          <Route path="/profile" element={<UserProfile />} />
           <Route path="/chats" element={<Chats />} />
           <Route path="/chats/:chatId" element={<ChatRoom />} />
-          <Route path="/admin/users" element={<AdminUserDashboard />} />
-          <Route path="/admin/reports" element={<AdminReportDashboard />} />
+
+          <Route
+            path="/admin/users"
+            element={
+              <RequireAdmin>
+                <AdminUserDashboard />
+              </RequireAdmin>
+            }
+          />
+          <Route
+            path="/admin/reports"
+            element={
+              <RequireAdmin>
+                <AdminReportDashboard />
+              </RequireAdmin>
+            }
+          />
+
           <Route path="/guest" element={<Guest />} />
-          {/* <Route path="/api" element={<PublicAPI />} /> */}
-          {/* <Route path="*" element={<Navigate to="/" replace />} /> */}
         </Routes>
       </div>
       <Toast />

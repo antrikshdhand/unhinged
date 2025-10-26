@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "../styles/home.css";
 import { useNavigate } from "react-router-dom";
-import { me, getLookups, getPhotos, getPromptResponses, getNextProfile } from "../lib/authApi";
+import { me, getLookups, getPhotos, getPromptResponses, getNextProfile } from "../lib/profileApi";
 import { chatsApi } from "../lib/chatsApi";
 
 export default function HomePage() {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { adminApi } from "../lib/adminController";
+import { adminApi } from "../lib/adminApi";
+import { bootAuth } from "../lib/authApi";
 import "../styles/styles.css";
 
 const AdminUserDashboard = () => {

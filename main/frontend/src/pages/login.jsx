@@ -61,7 +61,7 @@ export default function Login() {
           <button type="submit">Login</button>
         </form>
 
-        <div style={{marginTop: 8}}>
+        <div style={{marginTop: 20}}>
           <Link to="/forgot-password">Forgot password?</Link>
         </div>
 

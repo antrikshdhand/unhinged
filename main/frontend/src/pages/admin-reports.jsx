@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { adminApi } from "../lib/adminController";
+import { adminApi } from "../lib/adminApi";
+import { bootAuth } from "../lib/authApi";
 import "../styles/styles.css";
 
 const AdminReportDashboard = () => {
@@ -62,14 +63,11 @@ const AdminReportDashboard = () => {
 
   const handleDeactivateAccount = async (report) => {
     try {
-      const moderatorId = localStorage.getItem("admin_id");
-
       // Step 1: deactivate the reported user
       await adminApi.setUserStatus(
         report.reportedUserId,
-        moderatorId,
         "Inactive",
-        "User deactivated due to report"
+        "User deactivated due to report" // TODO
       );
 
       // Step 2: mark the report as resolved / user deactivated

@@ -5,24 +5,31 @@ import { getToken, setToken, removeToken } from "./auth";
 export const API_BASE_URL = "http://127.0.0.1:8000";
 
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api/",
-  withCredentials: true,
+  baseURL: `${API_BASE_URL}/api/`,
+  withCredentials: true, // send/receive cookies
 });
 
-// Add interceptors here if needed
-api.defaults.xsrfCookieName = 'csrftoken';
-api.defaults.xsrfHeaderName = 'X-CSRFToken'
-// attach access
+api.defaults.xsrfCookieName = "csrftoken";
+api.defaults.xsrfHeaderName = "X-CSRFToken";
+
+// Attach access token for authentication
 api.interceptors.request.use((config) => {
-  const t = getToken();
-  if (t) config.headers.Authorization = 'Bearer ' + t;
+  const token = getToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
 let isRefreshing = false;
-let waiters = [];
-const subscribe = (cb) => waiters.push(cb);
-const publish = (token) => { waiters.forEach(cb => cb(token)); waiters = []; };
+let queue = [];
+
+function subscribe(cb) {
+  queue.push(cb);
+}
+
+function publish(newAccess) {
+  queue.forEach((cb) => cb(newAccess));
+  queue = [];
+}
 
 const AUTH_BLOCKLIST = [
   '/auth/jwt/create/',
@@ -35,136 +42,57 @@ const AUTH_BLOCKLIST = [
 ];
 const isAuthRoute = (url) => AUTH_BLOCKLIST.some(p => url?.includes(p));
 
+// When we get a 401, try and refresh using the cookie
 api.interceptors.response.use(
-  (res) => res,
+  (response) => response,
   async (error) => {
-    const config = error?.config;
+    const original = error?.config;
     const resp = error?.response;
 
-    // ignore non-401s, already retried, or auth routes
-    if (!resp || resp.status !== 401 || config?._retry || isAuthRoute(config?.url)) {
+    // Skip if not 401 or already retried or on an auth route
+    if (!resp || resp.status !== 401 || original?._retry || isAuthRoute(original?.url)) {
       return Promise.reject(error);
     }
 
-    // only refresh if we HAD an access token (i.e., session existed)
-    if (!getToken()) {
-      return Promise.reject(error);
-    }
+    if (!getToken()) return Promise.reject(error);
 
-    // queue behind an in-flight refresh
     if (isRefreshing) {
       return new Promise((resolve, reject) => {
         subscribe((newAccess) => {
           if (!newAccess) return reject(error);
-          config.headers.Authorization = 'Bearer ' + newAccess;
-          config._retry = true;
-          resolve(api(config));
+          original.headers.Authorization = `Bearer ${newAccess}`;
+          original._retry = true;
+          resolve(api(original));
         });
       });
     }
 
-    // start refresh
-    config._retry = true;
     isRefreshing = true;
+    original._retry = true;
 
     try {
-      const r = await api.post('/auth/jwt/refresh/', {}); // cookie-based
-      const newAccess = r?.data?.access;
-      if (!newAccess) throw new Error('No access token in refresh response');
+      const { data } = await api.post("/auth/jwt/refresh/", {}); // backend reads cookie
+      const newAccess = data?.access;
+      if (!newAccess) throw new Error("No access token returned");
 
       setToken(newAccess);
-      localStorage.setItem("accessToken", newAccess);
       api.defaults.headers.Authorization = `Bearer ${newAccess}`;
       publish(newAccess);
 
-      config.headers.Authorization = 'Bearer ' + newAccess;
-      return api(config);
-    } catch (e) {
-      isRefreshing = false;
-      publish(null);
+      original.headers.Authorization = `Bearer ${newAccess}`;
+      return api(original);
+    } catch (refreshErr) {
+      console.error("Refresh failed, logging out");
       removeToken();
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      return Promise.reject(e);
+      publish(null);
+      if (window.location.pathname !== "/login") {
+        window.location.href = "/login";
+      }
+      return Promise.reject(refreshErr);
+    } finally {
+      isRefreshing = false;
     }
   }
 );
-// const API_BASE_URL = 'http://127.0.0.1:8000/api';
-
-export const adminApi = {
-  async getUsers() {
-    try {
-      const response = await fetch(`${API_BASE_URL}/admin/users/`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      
-      const responseText = await response.text();
-      console.log('Users response:', responseText);
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
-      }
-      
-      return JSON.parse(responseText);
-    } catch (error) {
-      console.error('API Error:', error);
-      throw error;
-    }
-  },
-
-  async deactivateUser(userId, moderatorId, reason) {
-    try {
-      const response = await fetch(`${API_BASE_URL}/admin/users/deactivate/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          user_id: userId,
-          moderator_id: moderatorId,
-          reason: reason
-        }),
-      });
-
-      const responseText = await response.text();
-      console.log('Deactivate response:', responseText);
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
-      }
-
-      return JSON.parse(responseText);
-    } catch (error) {
-      console.error('Deactivate API Error:', error);
-      throw error;
-    }
-  },
-
-  async getReports() {
-    try {
-      const response = await fetch(`${API_BASE_URL}/admin/reports/`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      
-      const responseText = await response.text();
-      console.log('Reports response:', responseText);
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}, response: ${responseText}`);
-      }
-      
-      return JSON.parse(responseText);
-    } catch (error) {
-      console.error('Reports API Error:', error);
-      throw error;
-    }
-  },
-};
 
 export default api;
