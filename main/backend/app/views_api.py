@@ -4,7 +4,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework import generics, status
 from django.shortcuts import get_object_or_404
 
-from app.models import Participation, Chat, Message
+from app.models import Participation, Chat, Message, User
 from app.serializers import (
     MessageSerializer,
     MessageCreateSerializer,

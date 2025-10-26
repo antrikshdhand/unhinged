@@ -3,25 +3,20 @@ import "../styles/home.css";
 import { useNavigate } from "react-router-dom";
 import { me, getLookups, getPhotos, getPromptResponses, getNextProfile } from "../lib/profileApi";
 import { chatsApi } from "../lib/chatsApi";
+import { useAuth } from "../context/AuthContext";
 
 export default function HomePage() {
   const [lookups, setLookups] = useState({});
-  const [viewer, setViewer] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null); // Logged-in user
+  const [viewer, setViewer] = useState(null); // Currently viewed profile
   const [photos, setPhotos] = useState([]);
   const [prompts, setPrompts] = useState([]);
   const [cursor, setCursor] = useState(null);
-  const [loggedUserId, setLoggedUserId] = useState(null);
   const [hasActed, setHasActed] = useState(false);
-
   const [reportedUserId, setReportedUserId] = useState(null);
 
   const navigate = useNavigate();
-
-  const handleLogout = () => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    navigate("/"); 
-  };
+  const { handleLogout } = useAuth();
 
   const getLookupName = (field, idOrObj) => {
     if (!idOrObj) return "—";
@@ -34,67 +29,70 @@ export default function HomePage() {
   useEffect(() => {
     (async () => {
       try {
-        const [lookupRes, meRes, photoRes, promptRes] = await Promise.all([
+        // Step 1: Get user info first
+        const { data: user } = await me();
+        setCurrentUser(user);
+
+        // Step 2: Load lookups, photos, prompts in parallel
+        const [lookupRes, photoRes, promptRes] = await Promise.all([
           getLookups(),
-          me(),
           getPhotos(),
           getPromptResponses(),
         ]);
+
         setLookups(lookupRes.data);
-        setViewer(meRes.data);
+        setViewer(user); // start by viewing own profile
         setPhotos(photoRes.data || []);
         setPrompts(promptRes.data || []);
-        setLoggedUserId(meRes.data.id);
       } catch (e) {
-        console.error("init load error:", e.response?.data || e.message);
+        console.error("Init load error:", e.response?.data || e.message);
       }
     })();
   }, []);
 
   const loadNextProfile = async (bypass = false) => {
-    const viewingOther = viewer && viewer.id !== loggedUserId;
+    if (!currentUser) return;
 
-    
+    const viewingOther = viewer && viewer.id !== currentUser.id;
+
     if (viewingOther && !bypass && !hasActed && reportedUserId !== viewer?.id) {
       alert("Please select Connect, Reject, or Report before viewing the next profile.");
       return;
     }
 
     try {
-      const res = await getNextProfile(cursor);
-      setCursor(res.data.cursor);
-      setViewer(res.data.profile);
-      setPhotos(res.data.photos || []);
-      setPrompts(res.data.prompts || []);
-      setHasActed(false);
-      setReportedUserId(null); 
-    } catch (e) {
-      alert(e.response?.data?.detail || "No more profiles found.");
-    }
-  };
+      const { data } = await getNextProfile(cursor);
 
-    const handleConnect = async () => {
-        try {
-          const chat = await chatsApi.createChat(viewer.id); 
-          navigate(`/chats/${chat.id}`); 
-        } catch (e) {
-          console.error("Failed to create chat:", e);
-          alert("Couldn't open chat with this user.");
-        }
-      };
+      if (!data || !data.profile) {
+        alert("No more profiles found.");
+        return;
+      }
 
-  const handleReject = async () => {
-    try {
-      const res = await getNextProfile(cursor);
-      setCursor(res.data.cursor);
-      setViewer(res.data.profile);
-      setPhotos(res.data.photos || []);
-      setPrompts(res.data.prompts || []);
+      setCursor(data.cursor || null);
+      setViewer(data.profile);
+      setPhotos(data.photos || []);
+      setPrompts(data.prompts || []);
       setHasActed(false);
       setReportedUserId(null);
     } catch (e) {
       alert(e.response?.data?.detail || "No more profiles found.");
     }
+  };
+
+  const handleConnect = async () => {
+    if (!viewer || !viewer.id) return;
+
+    try {
+      const chat = await chatsApi.createChat(viewer.id);
+      navigate(`/chats/${chat.id}`);
+    } catch (e) {
+      console.error("Failed to create chat:", e);
+      alert("Couldn't open chat with this user.");
+    }
+  };
+
+  const handleReject = async () => {
+    await loadNextProfile(true);
   };
 
   const handleReport = async () => {
@@ -104,20 +102,19 @@ export default function HomePage() {
       alert("User has been reported. Thank you!");
       if (viewer?.id) setReportedUserId(viewer.id);
       setHasActed(true);
-      loadNextProfile(true); 
+      await loadNextProfile(true);
     } else {
       alert("Report cancelled or reason was empty.");
     }
   };
 
-  if (!viewer) return <p>Loading…</p>;
+ if (!viewer) return <p>Loading…</p>;
 
   const u = viewer.userdetails || {};
   const name = `${viewer.first_name || ""} ${viewer.last_name || ""}`.trim();
   const age = u.age || "—";
   const mainPhoto = photos.find((p) => p.slot === 1);
-  const isOwnProfile = viewer.id === loggedUserId;
-
+  const isOwnProfile = viewer.id === currentUser?.id;
   const isCurrentReported = reportedUserId === viewer.id;
 
   return (
@@ -140,7 +137,12 @@ export default function HomePage() {
               <img
                 src={mainPhoto.url}
                 alt=""
-                style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 16 }}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  borderRadius: 16,
+                }}
               />
             ) : (
               <div className="photo-placeholder">Profile Photo</div>
@@ -152,13 +154,16 @@ export default function HomePage() {
               {name}, {age}
             </h2>
             <p>
-              <strong>University:</strong> {u.university?.name || getLookupName("university", u.university)}
+              <strong>University:</strong>{" "}
+              {u.university?.name || getLookupName("university", u.university)}
             </p>
             <p>
-              <strong>Ethnicity:</strong> {u.ethnicity?.name || getLookupName("ethnicity", u.ethnicity)}
+              <strong>Ethnicity:</strong>{" "}
+              {u.ethnicity?.name || getLookupName("ethnicity", u.ethnicity)}
             </p>
             <p>
-              <strong>Sexuality:</strong> {u.sexuality?.name || getLookupName("sexuality", u.sexuality)}
+              <strong>Sexuality:</strong>{" "}
+              {u.sexuality?.name || getLookupName("sexuality", u.sexuality)}
             </p>
           </div>
 

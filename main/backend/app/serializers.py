@@ -1,5 +1,7 @@
 from rest_framework import serializers
+from djoser.serializers import UserCreateSerializer as BaseUserCreateSerializer
 from djoser.serializers import UserSerializer as BaseUserSerializer
+
 from app.models import (
     User, UserDetails, UserPreferences,
     Gender, Sexuality, Ethnicity, DatingIntentions,
@@ -13,6 +15,18 @@ from app.models.chats import Chat, Message
 from uuid import UUID
 
 # --------------- USER --------------- #
+
+class CustomUserCreateSerializer(BaseUserCreateSerializer):
+    first_name = serializers.CharField(required=True)
+    last_name  = serializers.CharField(required=True)
+    dob        = serializers.DateField(required=True)
+    phone      = serializers.RegexField(regex=r"^\d{10}$", required=True)
+
+    class Meta(BaseUserCreateSerializer.Meta):
+        model = User
+        fields = ("id", "email", "password", "re_password",
+                  "first_name", "last_name", "dob", "phone")
+
 
 class UserSerializer(BaseUserSerializer):
     admin_id = serializers.SerializerMethodField()
