@@ -85,7 +85,7 @@ export default function Landing() {
       <section className="px-8 py-20 bg-stone text-center">
         <h2 className="text-3xl font-bold mb-6">Ready to meet someone who feels right?</h2>
         <Button
-          className="nt text-gray-800 rounded-2xl px-8 py-4 text-lg shadow-md"
+          className="text-gray-800 rounded-2xl px-8 py-4 text-lg shadow-md"
           onClick={() => navigate("/register")} 
         >
           Sign Up

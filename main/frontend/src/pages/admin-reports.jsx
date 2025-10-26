@@ -137,13 +137,6 @@ const AdminReportDashboard = () => {
           >
             Reports
           </NavLink>
-
-          <NavLink
-            to="/logout"
-            className="btn btn--outline"
-          >
-            Logout
-          </NavLink>        
         </nav>
       </aside>
 
