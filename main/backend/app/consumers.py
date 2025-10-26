@@ -6,6 +6,11 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 from django.conf import settings
 from urllib.parse import parse_qs
 
+from app.serializers import ChatUserSerializer
+from app.models import chats
+from django.contrib.auth import get_user_model
+
+
 class ChatConsumer(AsyncWebsocketConsumer):
 
     async def connect(self):
@@ -76,8 +81,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             try:
                 # user = await self.get_user(user_id)
                 chat = await self.get_chat(self.chat_id)
-                from serializers import UserSerializer
-                user_data = UserSerializer(user).data
+                user_data = ChatUserSerializer(user).data
 
                 message = await self.save_message(chat, user, message_content)
                 await self.channel_layer.group_send(
@@ -144,27 +148,23 @@ class ChatConsumer(AsyncWebsocketConsumer):
     
     @sync_to_async
     def get_user(self, user_id):
-        from django.contrib.auth import get_user_model
         return get_user_model().objects.get(id=user_id)
 
     @sync_to_async
     def get_user_data(self, user):
-        from serializers import UserSerializer
-        return UserSerializer(user).data
+        return ChatUserSerializer(user).data
     
     @sync_to_async
     def get_chat(self, chat_id):
-        from .models import Chat 
         try:
-            return Chat.objects.get(id=chat_id)
-        except Chat.DoesNotExist:
+            return chats.Chat.objects.get(id=chat_id)
+        except chats.Chat.DoesNotExist:
             print(f"Chat {chat_id} does not exist")
             return None
         
     @sync_to_async
     def save_message(self, chat, user, content):
-        from .models import Message
-        return Message.objects.create(
+        return chats.Message.objects.create(
             chat=chat,
             sender=user,
             content=content

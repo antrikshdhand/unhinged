@@ -98,33 +98,6 @@ export default function Chats() {
         }}
       >
         <h2 style={{ margin: 0 }}>Chats</h2>
-        <div style={{ display: "flex", gap: 8 }}>
-          <input
-            value={receiverId}
-            onChange={(e) => setReceiverId(e.target.value)}
-            placeholder="Enter other user's UUID"
-            style={{
-              width: 280,
-              padding: "8px 10px",
-              border: "1px solid #ddd",
-              borderRadius: 6,
-            }}
-          />
-          <button
-            disabled={creating || !receiverId.trim()}
-            onClick={handleCreateChat}
-            style={{
-              padding: "8px 14px",
-              backgroundColor: "#2563eb",
-              color: "#fff",
-              border: "none",
-              borderRadius: 6,
-              cursor: "pointer",
-            }}
-          >
-            {creating ? "Creating…" : "Start"}
-          </button>
-        </div>
       </header>
 
       {/* Body */}

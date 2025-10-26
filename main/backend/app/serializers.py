@@ -212,6 +212,12 @@ class PromptResponseWriteSerializer(serializers.ModelSerializer):
 
 # --------------- CHATS --------------- #
 
+class ChatUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('id', 'first_name')
+        read_only_fields = fields
+
 class MessageSerializer(serializers.ModelSerializer):
     sender = UserSerializer(read_only=True)
 
