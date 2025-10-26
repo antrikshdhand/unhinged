@@ -195,7 +195,6 @@ class NextMatch(APIView):
             .exclude(id=user.id)
             .exclude(is_superuser=True)
             .exclude(is_staff=True)
-            .exclude(is_staff=False)
             .select_related("userdetails")
             .distinct()
         )
