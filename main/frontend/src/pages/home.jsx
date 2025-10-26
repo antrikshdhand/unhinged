@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
 import "../styles/home.css";
 import { useNavigate } from "react-router-dom";
-import { me, getLookups, getPhotos, getPromptResponses, getNextProfile } from "../lib/profileApi";
+import { 
+  me, getLookups, getPhotos, getPromptResponses, getNextProfile,
+  getReportReasons, reportUser
+} from "../lib/profileApi";
 import { chatsApi } from "../lib/chatsApi";
 import { useAuth } from "../context/AuthContext";
 
@@ -14,6 +17,11 @@ export default function HomePage() {
   const [cursor, setCursor] = useState(null);
   const [hasActed, setHasActed] = useState(false);
   const [reportedUserId, setReportedUserId] = useState(null);
+  const [reportReasons, setReportReasons] = useState([]);
+  const [selectedReason, setSelectedReason] = useState("");
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [isReporting, setIsReporting] = useState(false);
+  const [reportDescription, setReportDescription] = useState("");
 
   const navigate = useNavigate();
   const { handleLogout } = useAuth();
@@ -97,16 +105,39 @@ export default function HomePage() {
     await loadNextProfile(true);
   };
 
-  const handleReport = async () => {
-    const reason = prompt("Please enter a reason for reporting this user:");
-    if (reason && reason.trim() !== "") {
-      console.log(`User has been reported for: ${reason}`);
+  const handleReportClick = async () => {
+    try {
+      const { data } = await getReportReasons();
+      console.log(data);
+      setReportReasons(data || []);
+      setShowReportModal(true);
+    } catch (err) {
+      console.error("Failed to fetch report reasons:", err);
+      alert("Couldn't load report reasons.");
+    }
+  };
+
+  const submitReport = async () => {
+    if (!selectedReason) {
+      alert("Please select a reason.");
+      return;
+    }
+    if (!viewer?.id) return;
+
+    setIsReporting(true);
+    try {
+      await reportUser(viewer.id, selectedReason, reportDescription); // pass description
       alert("User has been reported. Thank you!");
-      if (viewer?.id) setReportedUserId(viewer.id);
+      setReportedUserId(viewer.id);
       setHasActed(true);
+      setShowReportModal(false);
+      setReportDescription(""); // reset after submission
       await loadNextProfile(true);
-    } else {
-      alert("Report cancelled or reason was empty.");
+    } catch (e) {
+      console.error("Report failed:", e);
+      alert("Failed to submit report.");
+    } finally {
+      setIsReporting(false);
     }
   };
 
@@ -121,16 +152,13 @@ export default function HomePage() {
 
   return (
     <div className="home-container">
-      <header className="home-header">
+      {/* <header className="home-header">
         <div className="header-right">
-          <button className="logout-btn" onClick={() => loadNextProfile()}>
+          <button className="" onClick={() => loadNextProfile()}>
             Next Profile
           </button>
-          <button className="logout-btn" onClick={handleLogout}>
-            Logout
-          </button>
         </div>
-      </header>
+      </header> */}
 
       <main className="home-main card">
         <section className="left-section">
@@ -170,10 +198,25 @@ export default function HomePage() {
           </div>
 
           {isOwnProfile ? (
-            <div className="action-buttons">
-              <button className="connect-btn">Connect</button>
-              <button className="logout-btn">Reject</button>
-              <button className="report-btn">Report</button>
+            <div className="action-buttons-container">
+              <div className="action-buttons">
+                <button className="connect-btn" disabled>
+                  Connect
+                </button>
+                <button className="logout-btn" disabled>
+                  Reject
+                </button>
+                <button className="report-btn" disabled>
+                  Report
+                </button>
+              </div>
+
+              {/* Next Profile button (only for own profile) */}
+              <div className="next-profile-row">
+                <button className="next-btn" onClick={() => loadNextProfile(true)}>
+                  Next Profile
+                </button>
+              </div>
             </div>
           ) : (
             <div className="action-buttons">
@@ -185,7 +228,7 @@ export default function HomePage() {
               </button>
               <button
                 className="report-btn"
-                onClick={handleReport}
+                onClick={handleReportClick}
                 disabled={isCurrentReported}
               >
                 {isCurrentReported ? "Reported" : "Report"}
@@ -228,6 +271,63 @@ export default function HomePage() {
           </div>
         </section>
       </main>
+      {showReportModal && (
+        <div className="report-modal-overlay">
+          <div className="report-modal">
+            <h3>Report User</h3>
+            <label htmlFor="reportReason">Select a reason:</label>
+            <select
+              id="reportReason"
+              value={selectedReason}
+              onChange={(e) => setSelectedReason(e.target.value)}
+            >
+              <option value="">-- Choose a reason --</option>
+              {reportReasons.map((reason) => (
+                <option key={reason.id} value={reason.id}>
+                  {reason.reason}
+                </option>
+              ))}
+            </select>
+
+            <label htmlFor="reportDescription" style={{ marginTop: "12px", display: "block" }}>
+              Additional details (optional):
+            </label>
+            <textarea
+              id="reportDescription"
+              value={reportDescription}
+              onChange={(e) => setReportDescription(e.target.value)}
+              placeholder="Add more context or details about why you're reporting this user..."
+              rows={3}
+              style={{
+                width: "100%",
+                marginTop: "6px",
+                padding: "8px",
+                borderRadius: "8px",
+                border: "1px solid #ccc",
+                resize: "none",
+                fontFamily: "inherit",
+              }}
+            />
+
+            <div className="report-modal-actions">
+              <button
+                className="logout-btn"
+                onClick={() => setShowReportModal(false)}
+                disabled={isReporting}
+              >
+                Cancel
+              </button>
+              <button
+                className="report-btn"
+                onClick={submitReport}
+                disabled={isReporting}
+              >
+                {isReporting ? "Reporting..." : "Submit"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

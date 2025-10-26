@@ -6,11 +6,10 @@ from app.models import (
     User, UserDetails, UserPreferences,
     Gender, Sexuality, Ethnicity, DatingIntentions,
     WAM, DegreeLevel, Faculty, University, Religion,
-    ProfilePhoto, Prompt, PromptResponse
+    ProfilePhoto, Prompt, PromptResponse, CaseStatus, ReportReason,
+    Chat, Message, Report
 )
 from datetime import date
-from app.models import User
-from app.models.chats import Chat, Message
 
 from uuid import UUID
 
@@ -275,3 +274,54 @@ class CreateChatSerializer(serializers.ModelSerializer):
             .first())
         attrs["existing"] = existing_chat
         return attrs
+
+class ReportReasonSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ReportReason
+        fields = ["id", "reason"]
+
+class ReportSerializer(serializers.ModelSerializer):
+    reporter = serializers.HiddenField(default=serializers.CurrentUserDefault())
+    reported = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all()
+    )
+    reason = serializers.PrimaryKeyRelatedField(queryset=ReportReason.objects.all())
+    description = serializers.CharField(required=False, allow_blank=True)
+
+    class Meta:
+        model = Report
+        fields = [
+            "id",
+            "reporter",
+            "reported",
+            "reason",
+            "description",
+            "case_status",
+            "created_at",
+        ]
+        read_only_fields = ["id", "created_at", "case_status"]
+
+    def create(self, validated_data):
+        reporter = validated_data["reporter"]
+        reported = validated_data["reported"]
+
+        if reporter == reported:
+            raise serializers.ValidationError("You cannot report yourself.")
+
+        # Default case status = "reported"
+        case_status = CaseStatus.objects.get(status="Reported")
+        validated_data["case_status"] = case_status
+
+        report = Report.objects.create(**validated_data)
+        return report
+
+    def to_representation(self, instance):
+        """Customize response format for the frontend."""
+        return {
+            "id": str(instance.id),
+            "reported_user": str(instance.reported.id),
+            "reason": instance.reason.reason,
+            "status": instance.case_status.status,
+            "message": "User successfully reported.",
+            "created_at": instance.created_at,
+        }
