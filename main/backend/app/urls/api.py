@@ -7,6 +7,7 @@ urlpatterns = [
     path("", api_home, name="home"),
     
     path("me/", Me.as_view(), name="me"),
+
     path("update-profile/", UpdateProfile.as_view(), name="update-profile"),
     path("lookups/", Lookups.as_view(), name="update-profile"),
     path("photos/", UploadPhoto.as_view(), name="photos"),

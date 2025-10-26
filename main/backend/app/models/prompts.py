@@ -16,8 +16,8 @@ class Prompt(models.Model):
 class PromptResponse(models.Model):
     """
     Exactly 3 answers per user enforced via:
-      - slot in {1,2,3}
-      - UNIQUE(user, slot)  => at most 3
+      - slot in {1...5}
+      - UNIQUE(user, slot)  => at most 5
       - UNIQUE(user, prompt) to avoid duplicate answers to same prompt
     (The “exactly” part is enforced in app logic when 'publishing' a profile.)
     """
@@ -26,8 +26,8 @@ class PromptResponse(models.Model):
     prompt = models.ForeignKey(Prompt, on_delete=models.CASCADE)
     response_text = models.CharField(max_length=70)  # FR-5: 70 chars max
     slot = models.PositiveSmallIntegerField(
-        validators=[MinValueValidator(1), MaxValueValidator(3)],
-        help_text="Display position (1..3)."
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+        help_text="Display position (1..5)."
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -36,7 +36,7 @@ class PromptResponse(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["user", "slot"], name="uniq_promptresponse_user_slot"),
             models.UniqueConstraint(fields=["user", "prompt"], name="uniq_promptresponse_user_prompt"),
-            models.CheckConstraint(check=models.Q(slot__gte=1, slot__lte=3), name="check_promptresponse_slot_1_3"),
+            models.CheckConstraint(check=models.Q(slot__gte=1, slot__lte=5), name="check_promptresponse_slot_1_5"),
         ]
 
     def __str__(self):
