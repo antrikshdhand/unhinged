@@ -77,6 +77,7 @@ Navigate to the `backend` folder of the project.
 ```
 python manage.py makemigrations app 
 python manage.py migrate
+python manage.py seed
 ```
 
 2. Start server:
