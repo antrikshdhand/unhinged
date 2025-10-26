@@ -69,7 +69,6 @@ export default function Navbar() {
                 <Item to="/home">Home</Item>
                 <Item to="/profile">Profile</Item>
                 <Item to="/chats">Chat</Item>
-                <Item to="/api">API</Item>
                 <span
                   onClick={handleLogout}
                   className="badge"
