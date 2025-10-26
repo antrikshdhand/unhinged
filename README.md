@@ -169,11 +169,6 @@ The Admin username is `admin@example.com` with password `VERYSTRONGPW`.
 - User management – search, sort, and view all user accounts (FR-14).
 - Account controls – deactivate/reactivate users with logged reasons (FR-15).
 - Report handling – review and resolve reports, deactivate accounts if needed (FR-16).
-
-### Public API
-- Bearer token authentication for all API endpoints (FR-17).
-- Profile data access – fetch your own profile (FR-18), prompts (FR-19), and photos (FR-20).
-- Error handling with clear responses for invalid tokens, missing data, or server issues (FR-17 – 20).
  
 ## Technical Specifications
 
