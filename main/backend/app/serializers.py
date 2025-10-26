@@ -52,6 +52,16 @@ class UserSerializer(BaseUserSerializer):
         )       
 
 class UserDetailsSerializer(serializers.ModelSerializer):
+    gender = serializers.PrimaryKeyRelatedField(queryset=Gender.objects.all(), allow_null=True)
+    sexuality = serializers.PrimaryKeyRelatedField(queryset=Sexuality.objects.all(), allow_null=True)
+    ethnicity = serializers.PrimaryKeyRelatedField(queryset=Ethnicity.objects.all(), allow_null=True)
+    intentions = serializers.PrimaryKeyRelatedField(queryset=DatingIntentions.objects.all(), allow_null=True)
+    wam = serializers.PrimaryKeyRelatedField(queryset=WAM.objects.all(), allow_null=True)
+    degree_level = serializers.PrimaryKeyRelatedField(queryset=DegreeLevel.objects.all(), allow_null=True)
+    faculty = serializers.PrimaryKeyRelatedField(queryset=Faculty.objects.all(), allow_null=True)
+    university = serializers.PrimaryKeyRelatedField(queryset=University.objects.all(), allow_null=True)
+    religion = serializers.PrimaryKeyRelatedField(queryset=Religion.objects.all(), allow_null=True)
+
     class Meta:
         model = UserDetails
         fields = [
@@ -60,20 +70,6 @@ class UserDetailsSerializer(serializers.ModelSerializer):
             "degree_level", "faculty", "university",
             "international_student", "religion", "updated_at"
         ]
-
-    def get_fields(self):
-        """ Dynamically attach lookup querysets """
-        fields = super().get_fields()
-        fields["gender"].queryset = Gender.objects.all()
-        fields["sexuality"].queryset = Sexuality.objects.all()
-        fields["ethnicity"].queryset = Ethnicity.objects.all()
-        fields["intentions"].queryset = DatingIntentions.objects.all()
-        fields["wam"].queryset = WAM.objects.all()
-        fields["degree_level"].queryset = DegreeLevel.objects.all()
-        fields["faculty"].queryset = Faculty.objects.all()
-        fields["university"].queryset = University.objects.all()
-        fields["religion"].queryset = Religion.objects.all()
-        return fields
 
 class UserPreferencesSerializer(serializers.ModelSerializer):
     class Meta:
@@ -102,12 +98,19 @@ class UserPreferencesSerializer(serializers.ModelSerializer):
 class UserProfileSerializer(serializers.ModelSerializer):
     userdetails = UserDetailsSerializer(required=False)
     preferences = UserPreferencesSerializer(required=False)
+    admin_id = serializers.SerializerMethodField()
+
+    def get_admin_id(self, obj):
+        admin_profile = getattr(obj, "admin_profile", None)
+        return str(admin_profile.id) if admin_profile else None
 
     class Meta:
         model = User
         fields = [
             "id", "email", "first_name", "last_name",
-            "dob", "phone", "userdetails", "preferences"
+            "dob", "phone", "userdetails", "preferences",
+            "is_superuser", "is_staff", "is_active", "status",
+            "admin_id"
         ]
 
     def update(self, instance, validated_data):
@@ -122,6 +125,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
         if details_data:
             details, _ = UserDetails.objects.get_or_create(user=instance)
             for attr, value in details_data.items():
+                print(f"Setting {attr} = {value}")
                 setattr(details, attr, value)
 
             if instance.dob:

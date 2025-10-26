@@ -25,7 +25,7 @@ class Me(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        serializer = UserSerializer(request.user)
+        serializer = UserProfileSerializer(request.user)
         return Response(serializer.data)
 
 
@@ -34,6 +34,7 @@ class UpdateProfile(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        print("Incoming data:", request.data)
         serializer = UserProfileSerializer(request.user, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()

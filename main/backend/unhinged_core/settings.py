@@ -199,7 +199,7 @@ DJOSER = {
     "SERIALIZERS": {
         "user_create": "app.serializers.CustomUserCreateSerializer",
         "user": "app.serializers.UserProfileSerializer", # /api/users
-        "current_user": "app.serializers.UserSerializer", # /api/me
+        "current_user": "app.serializers.UserProfileSerializer", # /api/me
     },
     "PERMISSIONS": {
         "user_create": ["rest_framework.permissions.AllowAny"],

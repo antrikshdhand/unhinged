@@ -108,10 +108,10 @@ export default function UserProfile() {
           faculty: p.faculty || "",
           university: p.university || "",
           religion: p.religion || "",
-          drink: u.drink ? "Yes" : (u.drink === false ? "No" : ""),
-          smoke: u.smoke ? "Yes" : (u.smoke === false ? "No" : ""),
-          kids: u.kids ? "Yes" : (u.kids === false ? "No" : ""),
-          international_student: u.international_student ? "Yes" : (u.international_student === false ? "No" : ""),
+          drink: p.drink ? "Yes" : (p.drink === false ? "No" : ""),
+          smoke: p.smoke ? "Yes" : (p.smoke === false ? "No" : ""),
+          kids: p.kids ? "Yes" : (p.kids === false ? "No" : ""),
+          international_student: p.international_student ? "Yes" : (p.international_student === false ? "No" : ""),
         });
 
         setLastUpdated(u.updated_at || p.updated_at || null);

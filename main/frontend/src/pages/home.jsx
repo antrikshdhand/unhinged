@@ -30,7 +30,9 @@ export default function HomePage() {
     (async () => {
       try {
         // Step 1: Get user info first
-        const { data: user } = await me();
+        const { data } = await me();
+        const user = data
+        console.log(user);
         setCurrentUser(user);
 
         // Step 2: Load lookups, photos, prompts in parallel
