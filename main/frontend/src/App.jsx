@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Navbar from "./components/Navbar.jsx";
 import Toast from "./components/Toast.jsx";
 import RequireAdmin from "./components/RequireAdmin.jsx";
+import RequireUser from "./components/RequireUser";
 
 import Landing from "./pages/landing.jsx";
 import Home from "./pages/home.jsx";
@@ -51,11 +52,38 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
 
-          <Route path="/home" element={<Home />} />
-          <Route path="/profile" element={<UserProfile />} />
-          <Route path="/chats" element={<Chats />} />
-          <Route path="/chats/:chatId" element={<ChatRoom />} />
-
+          <Route
+            path="/home"
+            element={
+              <RequireUser>
+                <Home />
+              </RequireUser>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <RequireUser>
+                <UserProfile />
+              </RequireUser>
+            }
+          />
+          <Route
+            path="/chats"
+            element={
+              <RequireUser>
+                <Chats />
+              </RequireUser>
+            }
+          />
+          <Route
+            path="/chats/:chatId"
+            element={
+              <RequireUser>
+                <ChatRoom />
+              </RequireUser>
+            }
+          />
           <Route
             path="/admin/users"
             element={

@@ -1,21 +1,19 @@
-from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from rest_framework import generics, permissions, status
-from django.shortcuts import get_object_or_404
-from .models import *
-from .serializer import *
 from rest_framework.exceptions import PermissionDenied
+from rest_framework import generics, status
+from django.shortcuts import get_object_or_404
+
+from app.models import Participation, Chat, Message
+from app.serializers import (
+    MessageSerializer,
+    MessageCreateSerializer,
+    ChatSerializer,
+    CreateChatSerializer
+)
 from django.db.models import Prefetch
 from django.db import transaction
 
-class Me(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        user = request.user
-        return Response({"id":str(user.pk), "email":user.email})
-    
 class ChatListCreateView(generics.ListCreateAPIView):
     serializer_class = ChatSerializer
     permission_classes = [IsAuthenticated]

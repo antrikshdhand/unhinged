@@ -76,7 +76,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             try:
                 # user = await self.get_user(user_id)
                 chat = await self.get_chat(self.chat_id)
-                from .serializer import UserSerializer
+                from serializers import UserSerializer
                 user_data = UserSerializer(user).data
 
                 message = await self.save_message(chat, user, message_content)
@@ -149,7 +149,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     @sync_to_async
     def get_user_data(self, user):
-        from .serializer import UserSerializer
+        from serializers import UserSerializer
         return UserSerializer(user).data
     
     @sync_to_async

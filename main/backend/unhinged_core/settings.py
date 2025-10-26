@@ -198,8 +198,8 @@ DJOSER = {
     "PASSWORD_RESET_CONFIRM_URL": "reset-password/{uid}/{token}",
     "SERIALIZERS": {
         "user_create": "app.serializers.CustomUserCreateSerializer",
-        "user": "app.serializers.UserProfileSerializer", # /api/users
-        "current_user": "app.serializers.CustomUserSerializer", # /api/me
+        "user": "app.serializers.UserSerializer", # /api/users
+        "current_user": "app.serializers.UserSerializer", # /api/me
     },
     "PERMISSIONS": {
         "user_create": ["rest_framework.permissions.AllowAny"],

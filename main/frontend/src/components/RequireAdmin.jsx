@@ -1,22 +1,11 @@
-import { useEffect, useState } from "react";
-import { bootAuth } from "../lib/authApi";
+import { useAuth } from "../context/AuthContext";
+import { Navigate } from "react-router-dom";
 
 export default function RequireAdmin({ children }) {
-  const [ready, setReady] = useState(false);
+  const { isLoggedIn, isAdmin, ready } = useAuth();
 
-  useEffect(() => {
-    const init = async () => {
-      const ok = await bootAuth();
-      if (!ok) {
-        window.location.href = "/login";
-        return;
-      }
-      setReady(true);
-    };
-    init();
-  }, []);
-
-  if (!ready) return <div className="flex justify-center items-center min-h-screen">Loading...</div>;
-
+  if (!ready) return null;
+  if (!isLoggedIn) return <Navigate to="/login" replace />;
+  if (!isAdmin) return <Navigate to="/home" replace />;
   return children;
 }

@@ -3,8 +3,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework import status
 from uuid import UUID
-from app.serializers import UUID
 from app.serializers import (
+    UserSerializer,
     UserProfileSerializer,
     ProfilePhotoSerializer,
     PromptSerializer,
@@ -12,7 +12,6 @@ from app.serializers import (
 )
 from app.models import User
 from django.db.models import Q
-import random
 
 from app.models import (
     Gender, Sexuality, Ethnicity, DatingIntentions, WAM,
@@ -26,7 +25,7 @@ class Me(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        serializer = UserProfileSerializer(request.user)
+        serializer = UserSerializer(request.user)
         return Response(serializer.data)
 
 

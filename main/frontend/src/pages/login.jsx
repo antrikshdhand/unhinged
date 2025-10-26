@@ -1,32 +1,35 @@
-// src/pages/login.jsx
 import { useState } from "react";
-import { useNavigate } from "react-router-dom"; // import navigate
+import { useNavigate } from "react-router-dom";
 import "../styles/login.css";
 import { login } from "../lib/authApi";
 import { Link } from "react-router-dom"
+
+import { useAuth } from "../context/AuthContext";
+import { me } from "../lib/profileApi";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
-  const navigate = useNavigate(); // initialize navigate
+  const navigate = useNavigate();
+  const { setUser } = useAuth();
 
   async function onSubmit(e) {
     e.preventDefault();
     try {
-      const loginResponse = await login(email, password);
+      // Step 1: login (sets cookie + access token)
+      await login(email, password);
       setMsg("✅ Logged in successfully!");
-      
-      // Check if user is a superuser/admin
-      if (loginResponse.user && loginResponse.user.is_superuser) {
-        console.log(loginResponse);
-        console.log(loginResponse.user);
-        localStorage.setItem("admin_id", loginResponse.user.admin_id);
 
-        // Redirect to admin dashboard
+      // Step 2: fetch user info
+      const { data: user } = await me();
+      setUser(user);
+
+      // Step 3: check admin status
+      if (user.is_superuser || user.is_staff) {
+        console.log("Admin login detected:", user);
         navigate("/admin/users");
       } else {
-        // Redirect to regular user profile
         navigate("/profile");
       }
     } catch (err) {

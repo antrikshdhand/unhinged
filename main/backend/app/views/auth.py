@@ -4,8 +4,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
+
+from app.models import User
 
 def set_refresh_cookie(response, token):
     max_age = int(settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds())
@@ -60,14 +61,28 @@ class CookieTokenRefreshView(TokenRefreshView):
         if "refresh" not in data:
             cookie_val = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
             if not cookie_val:
-                raise AuthenticationFailed("No refresh cookie")
+                return Response(
+                    {"detail": "No refresh cookie"},
+                    status=status.HTTP_401_UNAUTHORIZED
+                )
             data["refresh"] = cookie_val
 
         serializer = self.get_serializer(data=data)
         try:
             serializer.is_valid(raise_exception=True)
-        except (TokenError, InvalidToken):
-            response = Response({"detail": "Invalid or blacklisted refresh"}, status=status.HTTP_401_UNAUTHORIZED)
+        except (TokenError, InvalidToken, User.DoesNotExist):
+            response = Response(
+                {"detail": "Invalid or expired refresh token"},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+            delete_refresh_cookie(response)
+            return response
+        except Exception as e:
+            # Safety fallback to avoid any 500s
+            response = Response(
+                {"detail": str(e)},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
             delete_refresh_cookie(response)
             return response
 

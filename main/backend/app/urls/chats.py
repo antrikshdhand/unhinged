@@ -1,6 +1,9 @@
 from django.urls import path
 
-from app.views_api import Me, ChatListCreateView, MessageListCreateView, MessageRetrieveDestroyView
+from app.views_api import (
+    ChatListCreateView, MessageListCreateView, 
+    MessageRetrieveDestroyView
+)
 
 urlpatterns = [
     path('', ChatListCreateView.as_view()),

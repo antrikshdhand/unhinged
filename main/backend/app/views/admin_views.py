@@ -14,7 +14,11 @@ class AdminUsersListView(APIView):
     
     def get(self, request):
         try:
-            users = User.objects.all().order_by('-created_at')
+            users = (
+                User.objects
+                .filter(is_staff=False, is_superuser=False)
+                .order_by('-created_at')
+            )
             users_data = []
             
             for user in users:
