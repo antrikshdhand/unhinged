@@ -228,37 +228,6 @@ The Admin username is `admin@example.com` with password `VERYSTRONGPW`.
   - Timestamps (`created_at`, `updated_at`) ensure auditability.
   - Normalised schema makes the system scalable, consistent, and secure.
 
-## Team Roles 
-
-**1. Project Manager & UX-Lead** – *Asmi*
-- Oversee project timeline and deliverables
-- Define MVP scope, roadmap, and user stories.
-- Conduct user research and usability testing.
-- Work closely with the designer and developers to ensure a smooth user experience.
-- Manage AWS deployment backend setup
-
-**2. Frontend Lead** – *Nupur*
-- Build React SPA components for profile feed, matches, and messaging
-- Implement AJAX requests to API
-- Style UI with CSS and responsive design
-
-**3. Real-Time & Notifications Developer** – *Tanya*
-- Set up WebSocket server for chat and notifications
-- Integrate live updates for messages, likes, and matches
-- Optimise front-end state updates with React hooks or Redux
-
-**4. Database & Backend Developer** – *Antriksh*
-- Design and maintain PostgreSQL schema
-- Write and optimise queries
-- Implement API endpoints for swipes, matches, hobbies, prompts
-- Ensure API security and validation
-
-**5. Testing & DevOps Engineer** – *Aaron*
-- Write unit, integration, and functional tests
-- Set up CI/CD workflows with GitHub Actions
-- Configure nginx, Gunicorn, and SSL on AWS
-- Monitor logs and ensure deployment reliability
-
 ## Contact
 
 ```
