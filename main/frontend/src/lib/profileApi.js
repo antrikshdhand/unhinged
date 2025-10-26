@@ -43,3 +43,16 @@ export async function getNextProfile(after) {
     const url = after ? `matches/next/?after=${after}` : "matches/next/";
     return api.get(url);
 }
+
+// REPORTS
+export const getReportReasons = async () => {
+    return api.get("report-reasons"); 
+};
+
+export const reportUser = async (userId, reasonId, description = "") => {
+    return api.post("report", {
+        reported: userId,
+        reason: reasonId,
+        description,
+    });
+};

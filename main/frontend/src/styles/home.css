@@ -105,17 +105,18 @@
 }
 
 .reject-btn {
-  background: var(--white);
-  color: var(--ink-800);
-  border: 1px solid var(--border);
+  background: #b49868;
+  color: #2a2a2a;
+  border: 1px solid #c9bfae;
   padding: 0.5rem 1.4rem;
   border-radius: var(--radius-xl);
   font-weight: 500;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.1s ease;
 }
+
 .reject-btn:hover {
-  background: var(--bg-2);
+  background: #dbcfba;
   transform: translateY(-1px);
 }
 
@@ -186,4 +187,80 @@
 .prompt-answer {
   font-weight: 600;
   color: var(--ink-800);
+}
+
+.report-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.report-modal {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 300px;
+  text-align: center;
+}
+
+.report-modal select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 10px;
+}
+
+.report-modal-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #ccc !important;
+  color: #666 !important;
+}
+
+.next-btn {
+  margin-top: 1rem;
+  background-color: #c3b091; /* warm sand */
+  color: #2a2a2a;
+  border: none;
+  padding: 0.55rem 1.6rem;
+  border-radius: var(--radius-xl);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+.next-btn:hover {
+  background-color: #b09a79;
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background-color: #ddd !important;
+  color: #777 !important;
+}
+
+.action-buttons-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.next-profile-row {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }

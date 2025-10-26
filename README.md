@@ -104,22 +104,20 @@ npm install
 
 4. Run the frontend:
 ```bash
-npm run dev
+npm run dev -- --host 127.0.0.1
 ```
-in another terminal in main/backed
-```
+
+5. In another terminal in `main/backend`:
+```bash
 daphne -b 0.0.0.0 -p 8000 unhinged_core.asgi:application
 ```
 
-in another terminal in main/backed
-```
+6. In another terminal in `main/backend`:
+```bash
 redis-server
 ```
-in another terminal in main/frontend
-```
-npm run dev -- --host 127.0.0.1
-```
-The project should be up and running. 
+
+The project should be up and running. You should have 4 active terminals: one for react, django, daphne, and redis.
 
 To confirm that Django has successfully connected to the PostgreSQL database, you may run (in a separate terminal):
 
@@ -127,6 +125,7 @@ To confirm that Django has successfully connected to the PostgreSQL database, yo
 psql -U postgres -d unhinged
 postgres=# \dt
 ```
+You should see Django tables like `auth_user`, `django_migrations`, etc.
 
 ### Running the test suite
 
@@ -135,7 +134,15 @@ This project uses `pytest-django` for its testing. To run all tests, navigate to
 python -m pytest
 ```
 
-You should see Django tables like `auth_user`, `django_migrations`, etc.
+For coverage report, navigate to `main/backend` and run:
+```
+pytest --cov=app
+```
+
+### Logging in as Admin
+
+The Admin username is `admin@example.com` with password `VERYSTRONGPW`.
+
 
 ## Key Features
 
@@ -162,11 +169,6 @@ You should see Django tables like `auth_user`, `django_migrations`, etc.
 - User management – search, sort, and view all user accounts (FR-14).
 - Account controls – deactivate/reactivate users with logged reasons (FR-15).
 - Report handling – review and resolve reports, deactivate accounts if needed (FR-16).
-
-### Public API
-- Bearer token authentication for all API endpoints (FR-17).
-- Profile data access – fetch your own profile (FR-18), prompts (FR-19), and photos (FR-20).
-- Error handling with clear responses for invalid tokens, missing data, or server issues (FR-17 – 20).
  
 ## Technical Specifications
 

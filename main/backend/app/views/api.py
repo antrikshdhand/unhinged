@@ -9,17 +9,19 @@ from app.serializers import (
     ProfilePhotoSerializer,
     PromptSerializer,
     PromptResponseReadSerializer,
+    ReportReasonSerializer,
+    ReportSerializer
 )
-from app.models import User
 from django.db.models import Q
 
 from app.models import (
     Gender, Sexuality, Ethnicity, DatingIntentions, WAM,
     DegreeLevel, Faculty, University, Religion, ProfilePhoto,
-    Prompt, PromptResponse,
+    Prompt, PromptResponse, ReportReason, User, CaseStatus, Report
 )
 from django.db import IntegrityError, transaction
 from rest_framework.parsers import MultiPartParser, FormParser
+
 
 class Me(APIView):
     permission_classes = [IsAuthenticated]
@@ -195,7 +197,6 @@ class NextMatch(APIView):
             .exclude(id=user.id)
             .exclude(is_superuser=True)
             .exclude(is_staff=True)
-            .exclude(is_staff=False)
             .select_related("userdetails")
             .distinct()
         )
@@ -234,3 +235,31 @@ class NextMatch(APIView):
             "photos": photos_data,
             "prompts": prompts_data,
         })
+
+class ReportReasonsView(APIView):
+    permission_classes = [AllowAny] 
+
+    def get(self, request):
+        """Return list of all report reasons for dropdown."""
+        reasons = ReportReason.objects.all().order_by("reason")
+        serializer = ReportReasonSerializer(reasons, many=True)
+        return Response(serializer.data)
+
+class ReportUserView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        """
+        Create a new user report.
+        Expected payload:
+        {
+            "reported": "<UUID of reported user>",
+            "reason": "<UUID of ReportReason>",
+            "description": "<optional text>"
+        }
+        """
+        serializer = ReportSerializer(data=request.data, context={"request": request})
+        if serializer.is_valid():
+            report = serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

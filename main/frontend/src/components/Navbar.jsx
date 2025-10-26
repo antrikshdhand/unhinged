@@ -25,6 +25,8 @@ export default function Navbar() {
         top: 0,
         zIndex: 50,
         backdropFilter: "blur(8px)",
+        fontSize: "1.5rem",
+        fontFamily: "var(--font-ui, Inter, sans-serif)",
       }}
     >
       <div className="surface">
@@ -72,7 +74,7 @@ export default function Navbar() {
                 <span
                   onClick={handleLogout}
                   className="badge"
-                  style={{ cursor: "pointer" }}
+                  style={{ cursor: "pointer"}}
                 >
                   Logout
                 </span>
