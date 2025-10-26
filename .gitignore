@@ -17,7 +17,7 @@ dist/
 build/
 
 # Environment variables
-.env
+# .env
 
 # VS Code settings
 .vscode/
