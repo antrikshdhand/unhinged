@@ -1,7 +1,7 @@
 // src/lib/ws.js
 import { getToken } from "./auth";
 
-const WS_BASE = (location.protocol == 'https' ? 'wss://': 'ws://') + '127.0.0.1:8000';
+const WS_BASE = (location.protocol == 'https' ? 'wss://': 'ws://') + import.meta.env.VITE_API_BASE;
 export function openChatSocket(
   chatId,
   { onMessage, onTyping, onOnlineStatus, onOpen, onClose } = {}
