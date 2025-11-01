@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => {
       allowedHosts: true,
       proxy: {
         '/api': {
-          target: env.VITE_API_BASE,
+          target: env.VITE_API_BASE_URL,
           changeOrigin: true,
           secure: false,
           rewrite: p => p.replace(/^\/api/, ''),
