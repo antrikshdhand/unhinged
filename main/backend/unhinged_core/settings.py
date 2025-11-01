@@ -9,7 +9,6 @@ load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'fallback-insecure-key')
 
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DJANGO_DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = []
@@ -167,10 +166,10 @@ SIMPLE_JWT = {
 # Cookie refreshing
 REFRESH_COOKIE_NAME = os.getenv("REFRESH_COOKIE_NAME", "refresh_token")
 REFRESH_COOKIE_PATH = os.getenv("REFRESH_COOKIE_PATH", "/api/auth/jwt/refresh/")
-REFRESH_COOKIE_SAMESITE = os.getenv("REFRESH_COOKIE_SAMESITE", "Lax") # Change to None for prod
-REFRESH_COOKIE_SECURE = os.getenv("REFRESH_COOKIE_SECURE", "False") # True for prod
+REFRESH_COOKIE_SAMESITE = os.getenv("REFRESH_COOKIE_SAMESITE", "None")  
+REFRESH_COOKIE_SECURE = os.getenv("REFRESH_COOKIE_SECURE", "False")  
 REFRESH_COOKIE_HTTPONLY = os.getenv("REFRESH_COOKIE_HTTPONLY", "True")
-REFRESH_COOKIE_DOMAIN = os.getenv("REFRESH_COOKIE_DOMAIN", None) # Change for prod
+REFRESH_COOKIE_DOMAIN = os.getenv("REFRESH_COOKIE_DOMAIN", None)  
 
 # Djoser registration and activation for email
 DJOSER = {
