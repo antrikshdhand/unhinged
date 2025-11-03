@@ -2,11 +2,13 @@
 import axios from "axios";
 import { getToken, setToken, removeToken } from "./auth";
 
-export const API_BASE_URL = "http://127.0.0.1:8000";
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  `${window.location.origin}/api`;
 
 const api = axios.create({
-  baseURL: `${API_BASE_URL}/api/`,
-  withCredentials: true, // send/receive cookies
+  baseURL: API_BASE_URL,            
+  withCredentials: true,
 });
 
 api.defaults.xsrfCookieName = "csrftoken";
