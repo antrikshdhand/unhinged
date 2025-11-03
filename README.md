@@ -195,6 +195,14 @@ The Admin username is `admin@example.com` with password `VERYSTRONGPW`.
 - **Fault Tolerance:** Auto-recovery after reboot
 - **Security:** Firewall rules and secure configuration
 
+All deployment scripts used to set up the application on the AWS server can be found in the `main/aws_deploy_scripts/` directory. These scripts were transferred to the server and executed sequentially to establish a clean production environment. The scripts handle everything from environment setup to service configuration and SSL certificate management:
+
+- `00-env.sh`: Environment setup
+- `10-bootstrap.sh`: Initial system configuration
+- `20-app-setup.sh`: Application deployment
+- `30-services-and-nginx.sh`: Service configuration and nginx setup
+- `40-certs.sh`: SSL certificate management
+
 <br>
 
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
