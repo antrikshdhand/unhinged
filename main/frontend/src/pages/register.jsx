@@ -74,12 +74,24 @@ export default function Register() {
         "✅ Registration successful! Please check your email to activate your account."
       );
     } catch (err) {
-      setMsg(
-        "❌ Error: " +
-          (err?.response?.data
-            ? JSON.stringify(err.response.data)
-            : err.message)
-      );
+      let errorList = ["An unknown error occurred."];
+
+      if (err?.response?.data) {
+        const data = err.response.data;
+
+        if (typeof data === "object") {
+          // Just grab the messages (ignore field names)
+          errorList = Object.values(data).flatMap((errors) =>
+            Array.isArray(errors) ? errors : [errors]
+          );
+        } else if (typeof data === "string") {
+          errorList = [data];
+        }
+      } else if (err.message) {
+        errorList = [err.message];
+      }
+
+      setMsg(errorList);
     }
   };
 
@@ -156,7 +168,20 @@ export default function Register() {
           </label>
           <button type="submit">Sign Up</button>
         </form>
-        <p className="msg">{msg}</p>
+        <p className="msg">
+          {Array.isArray(msg) ? (
+            <div style={{ marginTop: "10px" }}>
+              <strong>❌ Error:</strong>
+              <ul>
+                {msg.map((m, i) => (
+                  <li key={i}>{m}</li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            msg && <div style={{ marginTop: "10px" }}>{msg}</div>
+          )}
+        </p>
       </div>
     </div>
   );
