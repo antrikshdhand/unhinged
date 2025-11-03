@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from app.views import errors
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -29,6 +30,10 @@ urlpatterns = [
     path("api/auth/", include("app.urls.auth_api")),
     path("api/chats/", include("app.urls.chats")),
 
+    path("api/logs/frontend", errors.frontend_log, name="frontend-log"),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+handler404 = "app.views.errors.custom_404"
+handler500 = "app.views.errors.custom_500"

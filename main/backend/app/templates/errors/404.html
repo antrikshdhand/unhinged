@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <title>404 — Not Found</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <style>
+      body{margin:0;background:#121214;color:#eaeaea;font-family:system-ui,-apple-system,Segoe UI,Roboto}
+      header{padding:16px 24px;background:#1e1e24}
+      main{display:flex;min-height:80vh;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+      a.btn{display:inline-block;margin-top:24px;padding:12px 20px;border:1px solid #6366f1;border-radius:10px;color:#c7c9ff;text-decoration:none}
+      footer{padding:16px 24px;color:#9aa0a6}
+    </style>
+  </head>
+  <body>
+    <header>MyApp</header>
+    <main>
+      <h1>404</h1>
+      <p>We couldn’t find that page.</p>
+      <a class="btn" href="/">Go back home</a>
+    </main>
+    <footer>Error ID: {{ request.META.X_ERROR_ID|default:"N/A" }}</footer>
+  </body>
+</html>

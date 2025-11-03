@@ -52,7 +52,7 @@ ROOT_URLCONF = 'unhinged_core.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [os.path.join(BASE_DIR, "templates")],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -63,6 +63,9 @@ TEMPLATES = [
         },
     },
 ]
+
+LOG_DIR = os.path.join(BASE_DIR, "logs")
+os.makedirs(LOG_DIR, exist_ok=True)
 
 WSGI_APPLICATION = 'unhinged_core.wsgi.application'
 ASGI_APPLICATION = 'unhinged_core.asgi.application'
