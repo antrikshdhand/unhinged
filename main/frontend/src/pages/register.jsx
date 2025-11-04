@@ -179,20 +179,20 @@ export default function Register() {
           </button>
         </form>
 
-        <p className="msg">
+        <div className="msg" role="alert" aria-live="polite">
           {Array.isArray(msg) ? (
             <div style={{ marginTop: "10px" }}>
               <strong>❌ Error:</strong>
-              <ul>
+              <div style={{ marginTop: "6px" }}>
                 {msg.map((m, i) => (
-                  <li key={i}>{m}</li>
+                  <div key={i}>{m}</div>
                 ))}
-              </ul>
+              </div>
             </div>
           ) : (
             msg && <div style={{ marginTop: "10px" }}>{msg}</div>
           )}
-        </p>
+        </div>
       </div>
     </div>
   );
