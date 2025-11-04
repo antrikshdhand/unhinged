@@ -97,4 +97,21 @@ api.interceptors.response.use(
   }
 );
 
+api.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    const status = err?.response?.status;
+    const redirectOnError = err?.config?.meta?.redirectOnError ?? true;
+
+    if (!redirectOnError) return Promise.reject(err);
+
+    if (status >= 500) {
+      window.location.assign("/server-error");
+    } else if (status === 404) {
+      window.location.assign("/not-found");
+    }
+    return Promise.reject(err);
+  }
+);
+
 export default api;

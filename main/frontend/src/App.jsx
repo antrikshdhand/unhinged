@@ -25,6 +25,9 @@ import Login from "./pages/login.jsx";
 import ForgotPassword from "./pages/forgotPassword.jsx";
 import ResetPassword from "./pages/resetPassword.jsx";
 
+import NotFound from "./pages/NotFound";
+import ServerError from "./pages/ServerError";
+
 export default function App() {
   const [ready, setReady] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
@@ -102,6 +105,9 @@ export default function App() {
           />
 
           <Route path="/guest" element={<Guest />} />
+
+          <Route path="/server-error" element={<ServerError />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
       <Toast />
