@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import "../styles/login.css";
 import { login } from "../lib/authApi";
-import { Link } from "react-router-dom"
-
 import { useAuth } from "../context/AuthContext";
 import { me } from "../lib/profileApi";
 
@@ -11,11 +9,15 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { setUser } = useAuth();
 
   async function onSubmit(e) {
     e.preventDefault();
+    setMsg("");
+    setLoading(true);
+
     try {
       // Step 1: login (sets cookie + access token)
       await login(email, password);
@@ -33,12 +35,26 @@ export default function Login() {
         navigate("/profile");
       }
     } catch (err) {
-      setMsg(
-        "❌ Login failed: " +
-          (err?.response?.data
-            ? JSON.stringify(err.response.data)
-            : err.message)
-      );
+      let errorList = ["An unknown error occurred."];
+
+      if (err?.response?.data) {
+        const data = err.response.data;
+
+        if (typeof data === "object") {
+          // Flatten and ignore field keys
+          errorList = Object.values(data).flatMap((errors) =>
+            Array.isArray(errors) ? errors : [errors]
+          );
+        } else if (typeof data === "string") {
+          errorList = [data];
+        }
+      } else if (err.message) {
+        errorList = [err.message];
+      }
+
+      setMsg(errorList);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -61,14 +77,29 @@ export default function Login() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <button type="submit">Login</button>
+          <button type="submit" disabled={loading}>
+            {loading ? <div className="spinner"></div> : "Login"}
+          </button>
         </form>
 
-        <div style={{marginTop: 20}}>
+        <div style={{ marginTop: 20 }}>
           <Link to="/forgot-password">Forgot password?</Link>
         </div>
 
-        <p className="msg">{msg}</p>
+        <p className="msg">
+          {Array.isArray(msg) ? (
+            <div style={{ marginTop: "10px" }}>
+              <strong>❌ Error:</strong>
+              <ul>
+                {msg.map((m, i) => (
+                  <li key={i}>{m}</li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            msg && <div style={{ marginTop: "10px" }}>{msg}</div>
+          )}
+        </p>
       </div>
     </div>
   );

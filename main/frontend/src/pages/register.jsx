@@ -1,7 +1,7 @@
 // src/pages/register.jsx
 import { useState } from "react";
 import "../styles/register.css";
-import { register } from "../lib/authApi"; 
+import { register } from "../lib/authApi";
 
 export default function Register() {
   const [formData, setFormData] = useState({
@@ -16,6 +16,7 @@ export default function Register() {
   });
 
   const [msg, setMsg] = useState("");
+  const [loading, setLoading] = useState(false); 
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -27,6 +28,9 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Clear any previous messages
+    setMsg("");
 
     // Check password match
     if (formData.password !== formData.re_password) {
@@ -45,7 +49,7 @@ export default function Register() {
       setMsg("❌ Please use a valid student (.edu) email address");
       return;
     }
-  
+
     // Check age 18+
     const dobDate = new Date(formData.dob);
     const today = new Date();
@@ -59,6 +63,9 @@ export default function Register() {
       return;
     }
 
+    // Start loading
+    setLoading(true);
+
     try {
       await register({
         email: formData.email,
@@ -70,16 +77,28 @@ export default function Register() {
         phone: formData.phone,
       });
 
-      setMsg(
-        "✅ Registration successful! Please check your email to activate your account."
-      );
+      setMsg("✅ Registration successful! Please check your email to activate your account.");
     } catch (err) {
-      setMsg(
-        "❌ Error: " +
-          (err?.response?.data
-            ? JSON.stringify(err.response.data)
-            : err.message)
-      );
+      let errorList = ["An unknown error occurred."];
+
+      if (err?.response?.data) {
+        const data = err.response.data;
+
+        if (typeof data === "object") {
+          // Just grab the messages (ignore field names)
+          errorList = Object.values(data).flatMap((errors) =>
+            Array.isArray(errors) ? errors : [errors]
+          );
+        } else if (typeof data === "string") {
+          errorList = [data];
+        }
+      } else if (err.message) {
+        errorList = [err.message];
+      }
+
+      setMsg(errorList);
+    } finally {
+      setLoading(false); // Stop loading regardless of outcome
     }
   };
 
@@ -154,9 +173,26 @@ export default function Register() {
             />
             I agree to the terms and conditions
           </label>
-          <button type="submit">Sign Up</button>
+
+          <button type="submit" disabled={loading}>
+            {loading ? <div className="spinner"></div> : "Sign Up"}
+          </button>
         </form>
-        <p className="msg">{msg}</p>
+
+        <p className="msg">
+          {Array.isArray(msg) ? (
+            <div style={{ marginTop: "10px" }}>
+              <strong>❌ Error:</strong>
+              <ul>
+                {msg.map((m, i) => (
+                  <li key={i}>{m}</li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            msg && <div style={{ marginTop: "10px" }}>{msg}</div>
+          )}
+        </p>
       </div>
     </div>
   );
