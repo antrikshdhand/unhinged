@@ -23,7 +23,7 @@ export function openChatSocket(
       return;
     }
 
-    const url = `${WS_BASE}/ws/chats/${chatId}/?token=${encodeURIComponent(token)}`;
+    const url = `${WS_BASE}/chats/${chatId}/?token=${encodeURIComponent(token)}`;
     ws = new WebSocket(url);
 
     ws.onopen = () => {
