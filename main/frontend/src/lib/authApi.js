@@ -35,8 +35,20 @@ export function register(payload) {
 }
 
 // Activate registered account
-export function activate(uid, token) {
-  return api.post("auth/users/activation/", { uid, token });
+export function activate(uid, token, opts = {}) {
+  if (opts.intentHeader) {
+    return api.post(
+      "auth/users/activation/",
+      { uid, token }, 
+      {
+        headers: {
+          "X-Activation-Intent": "1", 
+        },
+      }
+    );
+  } else {
+    return api.post("auth/users/activation/", { uid, token });
+  }
 }
 
 export function requestPasswordReset(email) {

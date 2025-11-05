@@ -67,7 +67,7 @@ server {
     location / {
         try_files \$uri /index.html;
     }
-
+    
     location /api/ {
         include uwsgi_params;
         uwsgi_pass unix:/run/uwsgi/unhinged.sock;
