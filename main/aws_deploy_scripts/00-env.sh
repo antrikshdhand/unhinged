@@ -11,7 +11,7 @@ export FRONT_DIR="/home/ubuntu/app/main/frontend"
 # === DATABASE (least privilege at runtime; separate migrator for schema) ===
 export DB_NAME="unhinged"
 export DB_APP_USER="app_user"
-export DB_APP_PASS="WelcomeToUnHinged2025!"
+export DB_APP_PASS="WeLcomeToUnHinged2024!"
 export DB_MIGRATOR_USER="app_migrator"
 export DB_MIGRATOR_PASS="Adm1nM1grat0rUnHinged!"
 

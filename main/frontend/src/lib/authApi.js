@@ -36,7 +36,7 @@ export function register(payload) {
 
 // Activate registered account
 export function activate(uid, token) {
-  return api.post("auth/users/activation/", { uid, token });
+    return api.post("auth/users/activation/", { uid, token });
 }
 
 export function requestPasswordReset(email) {

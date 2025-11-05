@@ -17,7 +17,8 @@ dist/
 build/
 
 # Environment variables
-# .env
+.env
+.env*
 
 # VS Code settings
 .vscode/
@@ -50,3 +51,9 @@ db.sqlite3
 .virt/*
 
 .pytest_cache
+
+# Files created by server bash scripts
+staticfiles
+production.py
+uwsgi.ini
+.env.production
