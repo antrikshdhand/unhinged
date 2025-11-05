@@ -8,10 +8,12 @@ export PROJECT="unhinged_core"
 export DJANGO_DIR="/home/ubuntu/app/main/backend"
 export FRONT_DIR="/home/ubuntu/app/main/frontend"
 
-# === DATABASE (server-local Postgres) ===
+# === DATABASE (least privilege at runtime; separate migrator for schema) ===
 export DB_NAME="unhinged"
-export DB_USER="postgres"
-export DB_PASS="difficultpassword"
+export DB_APP_USER="app_user"
+export DB_APP_PASS="WelcomeToUnHinged2025!"
+export DB_MIGRATOR_USER="app_migrator"
+export DB_MIGRATOR_PASS="Adm1nM1grat0rUnHinged!"
 
 # === APP SETTINGS ===
 export NODE_MAJOR="22"

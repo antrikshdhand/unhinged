@@ -41,8 +41,13 @@ pip install --upgrade pip wheel uwsgi psycopg2-binary
 [ -f "$APP_ROOT/requirements.txt" ] && pip install -r "$APP_ROOT/requirements.txt" || true
 [ -f "$DJANGO_DIR/requirements.txt" ] && pip install -r "$DJANGO_DIR/requirements.txt" || true
 
-# 3) .env setup  
-upsert_env POSTGRES_PASSWORD "$DB_PASS"
+# 3) .env setup  (runtime level privilege)
+upsert_env POSTGRES_DB   "$DB_NAME"
+upsert_env POSTGRES_HOST "127.0.0.1"
+upsert_env POSTGRES_PORT "5432"
+upsert_env POSTGRES_USER "$DB_APP_USER"
+upsert_env POSTGRES_PASSWORD "$DB_APP_PASS"
+
 upsert_env DJANGO_ENV "production"
 upsert_env DJANGO_SETTINGS_MODULE "${PROJECT}.production"
 
@@ -86,12 +91,45 @@ if dns:
     CORS_ALLOWED_ORIGINS += [f"http://{dns}", f"https://{dns}"]
 PY
 
-# 5) Database init
-sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'" | grep -q 1 || \
-  sudo -u postgres psql -c "CREATE USER $DB_USER WITH PASSWORD '$DB_PASS';"
+# 5) Database init 
+sudo -u postgres psql <<SQL
+-- Create roles if missing
+DO \$\$
+BEGIN
+   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${DB_MIGRATOR_USER}') THEN
+      CREATE ROLE ${DB_MIGRATOR_USER} LOGIN PASSWORD '${DB_MIGRATOR_PASS}';
+   END IF;
+   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${DB_APP_USER}') THEN
+      CREATE ROLE ${DB_APP_USER} LOGIN PASSWORD '${DB_APP_PASS}';
+   END IF;
+END
+\$\$;
+SQL
 
-sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1 || \
-  sudo -u postgres createdb -O "$DB_USER" "$DB_NAME"
+# Create database 
+if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'" | grep -q 1; then
+  sudo -u postgres createdb -O "${DB_MIGRATOR_USER}" "${DB_NAME}"
+fi
+
+sudo -u postgres psql -c "GRANT CONNECT ON DATABASE ${DB_NAME} TO ${DB_MIGRATOR_USER}, ${DB_APP_USER};"
+
+# Schema hardening inside the unhinged DB
+sudo -u postgres psql -d "$DB_NAME" <<SQL
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+REVOKE ALL PRIVILEGES ON DATABASE ${DB_NAME} FROM PUBLIC;
+
+ALTER SCHEMA public OWNER TO app_migrator;
+GRANT CREATE ON SCHEMA public TO app_migrator;
+
+GRANT USAGE ON SCHEMA public TO app_user;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app_user;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app_user;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE app_migrator IN SCHEMA public
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app_user;
+ALTER DEFAULT PRIVILEGES FOR ROLE app_migrator IN SCHEMA public
+GRANT USAGE, SELECT ON SEQUENCES TO app_user;
+SQL
 
 # 6) Detect public DNS/IP now and write URL envs  
 TOKEN=$(curl -sS -m 2 -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600" || true)
@@ -103,7 +141,7 @@ HOSTNAME_EFFECTIVE="${PUB_DNS:-$PUB_IP}"
 BASE_SCHEME="https"   
 PUBLIC_BASE_URL="${BASE_SCHEME}://${HOSTNAME_EFFECTIVE}"
 API_BASE_URL="${PUBLIC_BASE_URL}/api"
-WS_BASE_URL="ws://${HOSTNAME_EFFECTIVE}/ws"
+WS_BASE_URL="wss://${HOSTNAME_EFFECTIVE}/ws"
 
 upsert_env HOST_PUBLIC_IP  "${PUB_IP}"
 upsert_env HOST_PUBLIC_DNS "${PUB_DNS}"
@@ -111,13 +149,16 @@ upsert_env PUBLIC_BASE_URL "${PUBLIC_BASE_URL}"
 upsert_env API_BASE_URL    "${API_BASE_URL}"
 upsert_env WS_BASE_URL     "${WS_BASE_URL}"
 
-# 7) Django migrate + collectstatic (+ optional seed) using explicit settings
+# 7) Django migrate + collectstatic using migrator privileges
 cd "$DJANGO_DIR"
-python manage.py migrate --settings="${PROJECT}.production"
-python manage.py collectstatic --noinput --settings="${PROJECT}.production"
-python manage.py seed --settings="${PROJECT}.production" || true
-python -m pytest
-pytest --cov=app
+POSTGRES_USER="$DB_MIGRATOR_USER" POSTGRES_PASSWORD="$DB_MIGRATOR_PASS" \
+  python manage.py migrate --settings="${PROJECT}.production"
+
+POSTGRES_USER="$DB_MIGRATOR_USER" POSTGRES_PASSWORD="$DB_MIGRATOR_PASS" \
+  python manage.py collectstatic --noinput --settings="${PROJECT}.production"
+
+POSTGRES_USER="$DB_APP_USER" POSTGRES_PASSWORD="$DB_APP_PASS" \
+  python manage.py seed --settings="${PROJECT}.production" || true
 
 # 8) Build React frontend using production settings
 cd "$FRONT_DIR"
